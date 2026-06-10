@@ -38,7 +38,6 @@ dependencies:
   required_files:
   - executors/conventions.executor-routes.yaml
   - scripts/package.json
-  - release/conventions.release-package-manifest.yaml
   optional_files:
   - certification/conventions.dry-run-certification.yaml
 sections:
@@ -61,7 +60,6 @@ sections:
     - executors/conventions.executor-routes.yaml
     - scripts/package.json
     - scripts/tsconfig.json
-    - release/conventions.release-package-manifest.yaml
   portable_artifact_rules:
     embedded_dependency_directories:
       mode: warn
@@ -81,4 +79,3 @@ sections:
   required_executor_routes:
     before_release_certification:
     - validate_release_artifact
-    - validate_release_package

@@ -587,29 +587,6 @@ sections:
         - certification
         - reports
         executor_type: validation
-      validate_release_package:
-        description: Validate clean release package manifest and report runtime residue, dependency installs, and temporary build outputs before package acceptance.
-        script: scripts/validate-release-package.ts
-        required_inputs:
-        - package_manifest
-        - package_root
-        - central_executor_route_map
-        produced_outputs:
-        - release_package_validation_result
-        - release_package_report
-        allowed_write_paths:
-        - .ai/validation/**
-        - .ai/reports/**
-        required_artifacts: []
-        lifecycle_hooks:
-        - before_mission_start
-        - before_mission_complete
-        failure_behavior: warn
-        consumers:
-        - executors
-        - certification
-        - reports
-        executor_type: validation
       validate_runtime_bootstrap:
         description: Validate local runtime bootstrap and script execution portability
           before route execution or certification trust the environment.
