@@ -1,0 +1,102 @@
+version: '1.0'
+file:
+  name: conventions.package-integrity.yaml
+  path: release/conventions.package-integrity.yaml
+  role: release_package_integrity_policy
+  executability: policy
+purpose: Define the declared package surface and forbidden release content used to validate a release artifact without relying on local workspace state.
+ownership:
+  owns:
+  - release_package_surface_policy
+  - declared_package_file_policy
+  - forbidden_release_content_policy
+  - hidden_project_file_release_policy
+  does_not_own:
+  - release_artifact_validation_decision
+  - release_manifest_schema
+  - runtime_dependency_installation
+activation:
+  mode: conditional
+  activates_when:
+  - release_artifact_contents_scanned
+  - release_manifest_generated
+  skips_when:
+  - no_release_artifact_subject
+inputs:
+  required:
+  - package_manifest
+  - release_file_inventory
+  optional:
+  - declared_hidden_project_files
+  - declared_package_locks
+outputs:
+  produces:
+  - declared_release_file_set
+  - forbidden_release_content_findings
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - PACKAGE_MANIFEST.yaml
+  optional_files:
+  - claude-code/conventions.claude-project-files.yaml
+sections:
+  declaration_authority:
+    manifest_path: PACKAGE_MANIFEST.yaml
+    declared_file_field: package_manifest.files
+    path_format: normalized_relative_path
+    undeclared_file_result: integrity_finding
+  forbidden_content:
+  - rule_id: PACKAGE-INTEGRITY-NODE-MODULES
+    path_patterns:
+    - '**/node_modules/**'
+    classification: bundled_dependency_tree
+  - rule_id: PACKAGE-INTEGRITY-GENERATED-RUNTIME
+    path_patterns:
+    - '.ai/**'
+    - '**/.ai/**'
+    classification: generated_runtime_artifact
+  - rule_id: PACKAGE-INTEGRITY-VCS-CACHE
+    path_patterns:
+    - '.git/**'
+    - '**/.git/**'
+    classification: version_control_metadata
+  - rule_id: PACKAGE-INTEGRITY-BUILD-CACHE
+    path_patterns:
+    - '**/.cache/**'
+    - '**/.tmp-*/**'
+    - '**/*.tsbuildinfo'
+    classification: generated_cache
+  package_lock_policy:
+    default: forbidden_unless_declared
+    recognized_names:
+    - package-lock.json
+    - npm-shrinkwrap.json
+    - pnpm-lock.yaml
+    - yarn.lock
+    declaration_source: declared_package_locks
+  hidden_project_file_policy:
+    claude_path_pattern: '.claude/**'
+    default: forbidden_unless_declared
+    declaration_source: declared_hidden_project_files
+  package_inventory_rules:
+  - rule_id: PACKAGE-INVENTORY-001
+    condition: manifest_declared_file_missing_from_release
+    result: incomplete_release
+  - rule_id: PACKAGE-INVENTORY-002
+    condition: release_file_missing_from_manifest_declaration
+    result: undeclared_release_content
+validation:
+  required_checks:
+  - id: PACKAGE-INTEGRITY-CHECK-001
+    check: package_manifest_declares_release_file_surface
+  - id: PACKAGE-INTEGRITY-CHECK-002
+    check: forbidden_content_patterns_are_explicit
+  fail_conditions:
+  - id: PACKAGE-INTEGRITY-001
+    condition: package_manifest_file_surface_missing
+    message: Package integrity policy requires an explicit declared release file surface.
+    severity: error
+  - id: PACKAGE-INTEGRITY-002
+    condition: forbidden_release_content_rule_missing_classification
+    message: Forbidden release content rule is missing a deterministic classification.
+    severity: error

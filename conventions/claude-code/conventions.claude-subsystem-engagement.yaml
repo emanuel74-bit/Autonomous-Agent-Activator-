@@ -258,6 +258,7 @@ sections:
       - scoring
       - telemetry
       - certification
+      - release
       skills:
       - validate-phase
       - collect-report-evidence
@@ -335,6 +336,7 @@ sections:
   - phases
   - planning
   - refactoring
+  - release
   - reports
   - revisions
   - scoring

@@ -1,0 +1,110 @@
+version: '1.0'
+file:
+  name: conventions.release-artifact-integrity.yaml
+  path: release/conventions.release-artifact-integrity.yaml
+  role: release_artifact_integrity_policy
+  executability: policy
+purpose: Define the authoritative release artifact integrity checks that compare a packaged release against declared package contents, portability rules, generated manifests, and validation claims.
+ownership:
+  owns:
+  - release_artifact_integrity_policy
+  - release_artifact_validation_scope
+  - release_claim_consistency_policy
+  - release_integrity_rollout_policy
+  does_not_own:
+  - release_manifest_schema
+  - release_validation_result_schema
+  - runtime_environment_compatibility
+  - executor_route_implementation
+activation:
+  mode: conditional
+  activates_when:
+  - release_artifact_validation_requested
+  - release_manifest_generation_requested
+  - release_manifest_comparison_requested
+  skips_when:
+  - no_release_artifact_subject
+inputs:
+  required:
+  - release_artifact_root
+  - package_manifest
+  optional:
+  - release_manifest
+  - prior_release_manifest
+  - validation_report
+outputs:
+  produces:
+  - release_artifact_integrity_requirements
+  - release_claim_consistency_requirements
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - PACKAGE_MANIFEST.yaml
+  - release/conventions.package-integrity.yaml
+  - release/conventions.portability.yaml
+  - release/conventions.release-manifest-schema.yaml
+  - release/conventions.release-validation-result-schema.yaml
+  optional_files:
+  - VALIDATION_REPORT.yaml
+sections:
+  rollout:
+    mode: observe
+    malformed_manifest_behavior: fail_closed
+    unreadable_release_artifact_behavior: fail_closed
+    integrity_finding_behavior: report_warning
+    enforcement_transition_order:
+    - observe
+    - warn
+    - enforce
+  authority_model:
+    package_content_authority: PACKAGE_MANIFEST.yaml
+    generated_snapshot_authority: release_manifest
+    validation_decision_authority: release_validation_result
+    manual_release_certification: forbidden
+  required_detection:
+  - check_id: RELEASE-INTEGRITY-NODE-MODULES
+    detects: bundled_node_modules
+    policy_source: release/conventions.package-integrity.yaml
+  - check_id: RELEASE-INTEGRITY-PLATFORM-BINARY
+    detects: platform_specific_binary
+    policy_source: release/conventions.portability.yaml
+  - check_id: RELEASE-INTEGRITY-CLAUDE-FILE
+    detects: undeclared_claude_project_file
+    policy_source: release/conventions.package-integrity.yaml
+  - check_id: RELEASE-INTEGRITY-PACKAGE-LOCK
+    detects: undeclared_package_lock
+    policy_source: release/conventions.package-integrity.yaml
+  - check_id: RELEASE-INTEGRITY-GENERATED-CACHE
+    detects: generated_cache_or_runtime_artifact
+    policy_source: release/conventions.package-integrity.yaml
+  - check_id: RELEASE-INTEGRITY-LOCAL-PATH
+    detects: local_machine_path
+    policy_source: release/conventions.portability.yaml
+  - check_id: RELEASE-INTEGRITY-CLAIM-MISMATCH
+    detects: manifest_validation_claim_mismatch
+    policy_source: release_claim_consistency_policy
+  claim_consistency_rules:
+  - rule_id: RELEASE-CLAIM-001
+    condition: validation_report_claims_file_not_present_in_release_manifest
+    result: mismatch
+  - rule_id: RELEASE-CLAIM-002
+    condition: validation_report_claims_forbidden_content_absent_but_manifest_contains_forbidden_content
+    result: mismatch
+  - rule_id: RELEASE-CLAIM-003
+    condition: release_manifest_hash_does_not_match_validated_manifest_hash
+    result: mismatch
+validation:
+  required_checks:
+  - id: RELEASE-INTEGRITY-CHECK-001
+    check: every_required_detection_has_policy_source
+  - id: RELEASE-INTEGRITY-CHECK-002
+    check: release_claims_resolve_to_manifest_evidence
+  fail_conditions:
+  - id: RELEASE-INTEGRITY-001
+    condition: required_release_detection_missing
+    message: Release artifact integrity policy is missing a required detection rule.
+    severity: error
+  - id: RELEASE-INTEGRITY-002
+    condition: release_claim_has_no_manifest_evidence
+    message: Release validation claim is not backed by the generated release manifest.
+    severity: error

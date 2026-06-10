@@ -13,11 +13,11 @@ ownership:
   - missions_local_execution_order
   - missions_subsystem_contract
   - missions_integration_contract
-  - mission_journal_schema
-  - mission_checkpoint_schema
   does_not_own:
   - mission_profile_records
   - mission_state_storage_details
+  - mission_journal_schema
+  - mission_checkpoint_schema
   - phase_contracts
   - alpha_runtime_execution
   - gate_validation

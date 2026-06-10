@@ -39,11 +39,12 @@ if (tsc.status !== 0) {
   issues.push(issue("critical", "SCRIPT_BUILD_FAILED", "TypeScript script build failed before verification", undefined, { stdout: tsc.stdout, stderr: tsc.stderr }));
 }
 
+fs.writeFileSync(path.join(compiledScriptRoot, "package.json"), JSON.stringify({ type: "module" }), "utf8");
 
 const buildNodeModules = path.join(compiledScriptRoot, "node_modules");
 const sourceNodeModules = path.join(root, "scripts", "node_modules");
 if (fs.existsSync(sourceNodeModules) && !fs.existsSync(buildNodeModules)) {
-  fs.symlinkSync(sourceNodeModules, buildNodeModules, "dir");
+  fs.symlinkSync(sourceNodeModules, buildNodeModules, process.platform === "win32" ? "junction" : "dir");
 }
 
 interface ScriptRun {

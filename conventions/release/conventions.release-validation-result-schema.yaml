@@ -1,0 +1,119 @@
+version: '1.0'
+file:
+  name: conventions.release-validation-result-schema.yaml
+  path: release/conventions.release-validation-result-schema.yaml
+  role: release_validation_result_schema
+  executability: schema
+purpose: Define the release artifact validation result shape used by release validation, manifest generation, manifest comparison, evidence collection, and later certification.
+ownership:
+  owns:
+  - release_validation_result_schema
+  - release_validation_check_result_schema
+  - release_validation_issue_schema
+  does_not_own:
+  - universal_validation_result_contract
+  - release_artifact_integrity_policy
+  - production_certification_decision
+activation:
+  mode: on_release_validation_result
+  activates_when:
+  - release_artifact_validation_completed
+  - release_manifest_generation_completed
+  - release_manifest_comparison_completed
+  skips_when:
+  - no_release_validation_result
+inputs:
+  required:
+  - release_validation_subject
+  - release_validation_checks
+  optional:
+  - release_manifest
+  - prior_release_manifest
+outputs:
+  produces:
+  - release_validation_result
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - validation/conventions.validation-result-contract.yaml
+  - release/conventions.release-manifest-schema.yaml
+  optional_files: []
+sections:
+  release_validation_result:
+    artifact: release_validation_result
+    schema_version: '1.0'
+    required_fields:
+    - artifact
+    - schema_version
+    - validation_id
+    - validator_route_id
+    - generated_by
+    - subject
+    - status
+    - severity
+    - blocking
+    - enforcement_level
+    - checks
+    - issues
+    - evidence
+    - artifact_refs
+    - input_hash
+    - output_hash
+    optional_fields:
+    - timestamp
+    - manifest_ref
+    - comparison_manifest_ref
+    allowed_statuses:
+    - passed
+    - passed_with_warnings
+    - failed
+    - blocked
+    allowed_enforcement_levels:
+    - observe
+    - warn
+    - enforce
+    - certify
+  check_result_schema:
+    required_fields:
+    - check_id
+    - status
+    - finding_count
+    - evidence_refs
+    allowed_statuses:
+    - passed
+    - warning
+    - failed
+    - not_applicable
+  issue_schema:
+    required_fields:
+    - severity
+    - code
+    - message
+    optional_fields:
+    - path
+    - detail
+    - remediation_hint
+  compatibility:
+    universal_validation_result_contract: validation/conventions.validation-result-contract.yaml
+    universal_fields_preserved:
+    - validation_id
+    - status
+    - severity
+    - blocking
+    - issues
+    - evidence
+validation:
+  required_checks:
+  - id: RELEASE-RESULT-CHECK-001
+    check: release_validation_result_has_required_fields
+  - id: RELEASE-RESULT-CHECK-002
+    check: release_validation_result_preserves_universal_validation_fields
+  fail_conditions:
+  - id: RELEASE-RESULT-001
+    condition: release_validation_result_required_field_missing
+    message: Release validation result is missing a required field.
+    severity: error
+  - id: RELEASE-RESULT-002
+    condition: release_validation_result_status_unknown
+    message: Release validation result uses an unknown status.
+    severity: error

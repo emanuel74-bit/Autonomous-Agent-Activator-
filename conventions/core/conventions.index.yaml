@@ -146,6 +146,11 @@ sections:
     entrypoint: refactoring/conventions.refactoring.yaml
     file_count: 7
     load_priority: on_demand
+  - subsystem_id: release
+    path: release/
+    entrypoint: release/conventions.release-artifact-integrity.yaml
+    file_count: 5
+    load_priority: on_demand
   - subsystem_id: reports
     path: reports/
     entrypoint: reports/conventions.reports.yaml

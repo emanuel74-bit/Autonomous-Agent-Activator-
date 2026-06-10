@@ -1,0 +1,99 @@
+version: '1.0'
+file:
+  name: conventions.portability.yaml
+  path: release/conventions.portability.yaml
+  role: release_portability_policy
+  executability: policy
+purpose: Define portable release artifact rules for native binaries, platform-bound dependency payloads, absolute local paths, and host-specific metadata.
+ownership:
+  owns:
+  - release_portability_policy
+  - platform_specific_artifact_policy
+  - local_machine_path_detection_policy
+  - portability_finding_classification
+  does_not_own:
+  - runtime_environment_compatibility
+  - package_manager_bootstrap
+  - release_artifact_validation_decision
+activation:
+  mode: conditional
+  activates_when:
+  - release_file_inventory_available
+  - release_file_content_scan_available
+  skips_when:
+  - no_release_artifact_subject
+inputs:
+  required:
+  - release_file_inventory
+  optional:
+  - release_text_content_index
+  - declared_portability_exceptions
+outputs:
+  produces:
+  - portability_findings
+  - platform_specific_artifact_findings
+  - local_machine_path_findings
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - release/conventions.package-integrity.yaml
+  optional_files: []
+sections:
+  rollout:
+    mode: observe
+    finding_behavior: report_warning
+    malformed_exception_behavior: fail_closed
+  platform_specific_artifact_signals:
+    file_extensions:
+    - .node
+    - .exe
+    - .dll
+    - .so
+    - .dylib
+    package_path_segments:
+    - '@esbuild/win32-'
+    - '@esbuild/linux-'
+    - '@esbuild/darwin-'
+    - 'node_modules/'
+    classification: platform_bound_payload
+  local_machine_path_signals:
+    windows_drive_prefix: 'letter_colon_backslash'
+    windows_user_prefix: 'C:/Users/'
+    unix_user_prefixes:
+    - '/Users/'
+    - '/home/'
+    temporary_path_prefixes:
+    - '/tmp/'
+    - 'C:/Windows/Temp/'
+    scan_scope:
+    - text_file_content
+    - manifest_metadata
+    - generated_validation_claims
+  exception_contract:
+    required_fields:
+    - exception_id
+    - path
+    - reason
+    - target_platforms
+    - evidence_refs
+    missing_field_result: malformed_exception
+  portability_classification:
+    portable: no_platform_or_local_machine_signal
+    platform_bound: platform_specific_artifact_signal_present
+    local_environment_bound: local_machine_path_signal_present
+    unknown: file_cannot_be_classified
+validation:
+  required_checks:
+  - id: PORTABILITY-CHECK-001
+    check: platform_specific_signals_are_explicit
+  - id: PORTABILITY-CHECK-002
+    check: local_machine_path_signals_are_explicit
+  fail_conditions:
+  - id: PORTABILITY-001
+    condition: portability_signal_has_no_classification
+    message: Portability signal is missing a deterministic classification.
+    severity: error
+  - id: PORTABILITY-002
+    condition: portability_exception_missing_required_field
+    message: Portability exception is malformed and cannot be applied.
+    severity: error

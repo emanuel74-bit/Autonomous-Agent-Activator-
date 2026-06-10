@@ -9,7 +9,6 @@ purpose: Provide a concrete adapter-neutral dry-run certification fixture for th
 ownership:
   owns:
   - bugfix_dry_run_fixture
-  - validation_only_certification_input
   does_not_own:
   - production_source_mutation
   - scenario_enforcement_decision

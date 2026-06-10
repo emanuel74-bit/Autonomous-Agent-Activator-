@@ -1,0 +1,109 @@
+version: '1.0'
+file:
+  name: conventions.release-manifest-schema.yaml
+  path: release/conventions.release-manifest-schema.yaml
+  role: release_manifest_schema
+  executability: schema
+purpose: Define the deterministic release manifest shape used to hash, compare, and validate the complete packaged release file inventory.
+ownership:
+  owns:
+  - release_manifest_schema
+  - release_manifest_file_entry_schema
+  - release_manifest_summary_schema
+  does_not_own:
+  - package_content_policy
+  - portability_policy
+  - release_validation_decision
+activation:
+  mode: on_release_manifest
+  activates_when:
+  - release_manifest_generated
+  - release_manifest_consumed
+  - release_manifests_compared
+  skips_when:
+  - no_release_manifest
+inputs:
+  required:
+  - release_file_inventory
+  - package_manifest
+  optional:
+  - portability_findings
+outputs:
+  produces:
+  - release_manifest
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  optional_files: []
+sections:
+  release_manifest:
+    artifact: release_manifest
+    schema_version: '1.0'
+    required_fields:
+    - artifact
+    - schema_version
+    - generated_by
+    - producer_route_id
+    - subject
+    - package_manifest_path
+    - package_manifest_sha256
+    - files
+    - summary
+    - manifest_sha256
+    optional_fields:
+    - generated_at
+    - prior_manifest_ref
+  subject_schema:
+    required_fields:
+    - release_root
+    - logical_name
+    - source_type
+    path_policy: normalized_path_without_local_machine_prefix
+  file_entry_schema:
+    required_fields:
+    - path
+    - file_type
+    - size_bytes
+    - sha256
+    - declared
+    - portability_class
+    path_policy: normalized_relative_path
+    sha256_policy: lowercase_hex_64
+    allowed_portability_classes:
+    - portable
+    - platform_bound
+    - local_environment_bound
+    - unknown
+  summary_schema:
+    required_fields:
+    - file_count
+    - total_bytes
+    - declared_file_count
+    - undeclared_file_count
+    - forbidden_content_count
+    - portability_finding_count
+    - counts_by_file_type
+  deterministic_ordering:
+    files: path_ascending
+    map_keys: lexical_when_serialized_for_hash
+validation:
+  required_checks:
+  - id: RELEASE-MANIFEST-CHECK-001
+    check: release_manifest_has_required_fields
+  - id: RELEASE-MANIFEST-CHECK-002
+    check: release_manifest_file_entries_are_unique_and_sorted
+  - id: RELEASE-MANIFEST-CHECK-003
+    check: release_manifest_hash_matches_canonical_content
+  fail_conditions:
+  - id: RELEASE-MANIFEST-001
+    condition: release_manifest_required_field_missing
+    message: Release manifest is missing a required field.
+    severity: error
+  - id: RELEASE-MANIFEST-002
+    condition: release_manifest_file_path_duplicate
+    message: Release manifest contains duplicate file paths.
+    severity: error
+  - id: RELEASE-MANIFEST-003
+    condition: release_manifest_hash_mismatch
+    message: Release manifest hash does not match its canonical content.
+    severity: error
