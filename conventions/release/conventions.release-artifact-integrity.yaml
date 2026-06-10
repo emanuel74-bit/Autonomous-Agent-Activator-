@@ -1,0 +1,81 @@
+version: '1.0'
+file:
+  name: conventions.release-artifact-integrity.yaml
+  path: release/conventions.release-artifact-integrity.yaml
+  role: release_artifact_integrity_policy
+  executability: policy
+purpose: Define observe-mode release artifact integrity checks before runtime bootstrap, certification, or production-mode claims trust a packaged convention system.
+ownership:
+  owns:
+  - release_artifact_integrity_policy
+  - release_portability_preflight_rules
+  - release_artifact_trust_boundary
+  does_not_own:
+  - runtime_environment_bootstrap
+  - mission_controller_state
+  - executor_route_contracts
+  - report_claim_truth
+activation:
+  mode: before_release_certification
+  activates_when:
+  - package_snapshot_created
+  - release_candidate_prepared
+  - certification_requested
+  skips_when:
+  - source_tree_edit_without_packaging_claim
+inputs:
+  required:
+  - package_root
+  optional:
+  - release_manifest
+  - route_inventory
+  - validation_results
+outputs:
+  produces:
+  - release_artifact_integrity_result
+  - release_artifact_integrity_report
+dependencies:
+  required_files:
+  - executors/conventions.executor-routes.yaml
+  - scripts/package.json
+  optional_files:
+  - certification/conventions.dry-run-certification.yaml
+sections:
+  authority_boundary:
+    release_artifact_integrity:
+      owner: validate_release_artifact
+      decision_mode: observe_first
+      may_report_non_portable_contents: true
+      may_block_release: false
+      may_mutate_source_files: false
+      may_author_production_certification: false
+  required_release_contents:
+    directories:
+    - executors
+    - scripts
+    - missions
+    - validation
+    - reports
+    files:
+    - executors/conventions.executor-routes.yaml
+    - scripts/package.json
+    - scripts/tsconfig.json
+  portable_artifact_rules:
+    embedded_dependency_directories:
+      mode: warn
+      examples:
+      - scripts/node_modules
+      reason: Release candidates should be portable and bootstrapped on the target runtime rather than carrying platform-specific installed dependencies.
+    temporary_build_directories:
+      mode: warn
+      examples:
+      - scripts/.tmp-*
+      reason: Build scratch directories are not source truth and should not be shipped as release contents.
+    runtime_output_directories:
+      mode: warn
+      examples:
+      - .ai
+      reason: Runtime outputs must be regenerated from route execution and not treated as source release truth.
+  required_executor_routes:
+    before_release_certification:
+    - validate_release_artifact
