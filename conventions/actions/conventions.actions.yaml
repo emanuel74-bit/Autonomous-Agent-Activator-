@@ -1,0 +1,79 @@
+version: '1.0'
+file:
+  name: conventions.actions.yaml
+  path: actions/conventions.actions.yaml
+  role: artifact_action_system_entrypoint
+  executability: advisory_entrypoint
+purpose: Entrypoint for the artifact action subsystem. It indexes action taxonomy and action resolution without owning their detailed content.
+ownership:
+  owns:
+  - action_system_metadata
+  - action_file_index
+  - action_system_execution_order
+  - action_subsystem_contract
+  does_not_own:
+  - action_definitions
+  - action_resolution_details
+  - action_collision_resolution
+  - action_followup_mapping
+  - role_assignment
+  - pattern_selection
+  - implementation_sequence
+activation:
+  mode: entrypoint
+  activates_when: []
+  skips_when: []
+inputs:
+  required: []
+  optional: []
+outputs:
+  produces:
+  - actions_subsystem_result
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - actions/conventions.action-taxonomy.yaml
+  - actions/conventions.action-resolution.yaml
+  - actions/conventions.action-collisions.yaml
+  - actions/conventions.action-followups.yaml
+  optional_files: []
+sections:
+  action_file_index:
+    taxonomy: actions/conventions.action-taxonomy.yaml
+    resolution: actions/conventions.action-resolution.yaml
+    collisions: actions/conventions.action-collisions.yaml
+    followups: actions/conventions.action-followups.yaml
+  action_system_execution_order:
+  - load_action_taxonomy
+  - load_action_resolution_engine
+  - load_action_collision_rules
+  - load_action_followup_rules
+  - resolve_artifact_actions
+  - resolve_action_collisions
+  - derive_action_followups
+  - validate_action_resolution
+  - produce_action_system_result
+  action_subsystem_contract:
+    absolute_rules:
+    - id: ACTIONS-SYSTEM-ABS-001
+      rule: The action subsystem decides artifact actions but does not assign final roles, select patterns, render structure, or implement code.
+      fail_condition: action_subsystem_exceeded_authority
+    - id: ACTIONS-SYSTEM-ABS-002
+      rule: Action taxonomy defines action meaning; action resolution selects actions; action collisions resolve competing actions; action followups
+        define downstream obligations.
+      fail_condition: action_authority_overlap_detected
+validation:
+  required_checks:
+  - id: ACTIONS-SYSTEM-CHECK-001
+    check: action_subsystem_files_exist
+    applies_when:
+      actions_subsystem_loaded: true
+  fail_conditions:
+  - id: ACTIONS-SYSTEM-001
+    condition: action_subsystem_missing_required_file
+    message: Action subsystem requires taxonomy and resolution files.
+    severity: error
+  - id: ACTIONS-SYSTEM-002
+    condition: action_authority_overlap_detected
+    message: Action taxonomy and action resolution must not duplicate authority.
+    severity: error

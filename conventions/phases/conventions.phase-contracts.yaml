@@ -1,0 +1,2748 @@
+version: '1.0'
+file:
+  name: conventions.phase-contracts.yaml
+  path: phases/conventions.phase-contracts.yaml
+  role: phase_contract_registry
+  executability: contract_registry
+purpose: Define strict per-phase input, output, owner, convention, gate reference, handoff, scope, and blocking contracts.
+ownership:
+  owns:
+  - phase_contract_schema
+  - phase_contract_registry
+  - phase_contract_invariants
+  - phase_contract_output_schema
+  does_not_own:
+  - phase_taxonomy_values
+  - agent_contracts
+  - gate_template_definitions
+  - report_artifact_schemas
+  - mission_profile_selection
+activation:
+  mode: conditional
+  activates_when:
+  - phase_contracts_loaded
+  - phase_execution_requested
+  skips_when: []
+inputs:
+  required: []
+  optional: []
+outputs:
+  produces:
+  - phase_contract_registry
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - phases/conventions.phase-taxonomy.yaml
+  - phases/conventions.phase-lifecycle.yaml
+  optional_files:
+  - agents/conventions.agent-taxonomy.yaml
+  - reports/conventions.report-artifacts.yaml
+  - gates/conventions.gate-taxonomy.yaml
+  - handoffs/conventions.handoff-schema.yaml
+sections:
+  phase_contract_schema:
+    required_fields:
+    - phase_id
+    - category
+    - owner_agent
+    - purpose
+    - required_inputs
+    - required_outputs
+    - allowed_conventions
+    - must_do
+    - must_not_do
+    - entry_conditions
+    - exit_conditions
+    - gate_refs
+    - handoff
+    - allowed_write_scope
+    - forbidden_write_scope
+    - blocking_fail_conditions
+    - integration_contract
+    optional_fields:
+    - optional_inputs
+    - optional_outputs
+    - phase_specific_triggers
+    - repair_policy
+    - approval_policy
+  phase_contract_registry:
+  - phase_id: mission_profile_selection
+    category: mission_control
+    owner_agent: alpha_controller
+    purpose: Select the mission profile that governs required phases, strictness, edit scope, and reports.
+    required_inputs:
+    - mission_request
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/00-mission-profile.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - core/conventions.file-contract.yaml
+      - core/conventions.pipeline-contract.yaml
+      - missions/conventions.mission-profiles.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_mission_profile_selection_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.mission_profile_selection.entry
+      output_gate: gate.mission_profile_selection.output
+      handoff_gate: gate.mission_profile_selection.handoff
+    handoff:
+      consumed_by_phases:
+      - mission_initialization
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/00-mission-profile.yaml
+    - .ai/mission-state.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: mission_initialization
+    category: mission_control
+    owner_agent: alpha_controller
+    purpose: Initialize mission state, report registry, and the active execution container.
+    required_inputs:
+    - .ai/reports/00-mission-profile.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/report-registry.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - core/conventions.file-contract.yaml
+      - core/conventions.pipeline-contract.yaml
+      - missions/conventions.mission-profiles.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_mission_initialization_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.mission_initialization.entry
+      output_gate: gate.mission_initialization.output
+      handoff_gate: gate.mission_initialization.handoff
+    handoff:
+      consumed_by_phases:
+      - active_context_manifest
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/report-registry.yaml
+    - .ai/mission-state.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: active_context_manifest
+    category: mission_control
+    owner_agent: alpha_controller
+    purpose: Create the active context manifest used by agents to know which convention files, phases, reports, and agents
+      are active.
+    required_inputs:
+    - .ai/reports/report-registry.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/01-active-context-manifest.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - core/conventions.file-contract.yaml
+      - core/conventions.pipeline-contract.yaml
+      - missions/conventions.mission-profiles.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_active_context_manifest_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.active_context_manifest.entry
+      output_gate: gate.active_context_manifest.output
+      handoff_gate: gate.active_context_manifest.handoff
+    handoff:
+      consumed_by_phases:
+      - phase_accounting
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/01-active-context-manifest.yaml
+    - .ai/mission-state.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: phase_accounting
+    category: mission_control
+    owner_agent: alpha_controller
+    purpose: Account for every active, skipped, blocked, invalidated, rerun, or completed phase.
+    required_inputs: []
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/phase-accounting.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - core/conventions.file-contract.yaml
+      - core/conventions.pipeline-contract.yaml
+      - missions/conventions.mission-profiles.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_phase_accounting_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.phase_accounting.entry
+      output_gate: gate.phase_accounting.output
+      handoff_gate: gate.phase_accounting.handoff
+    handoff:
+      consumed_by_phases:
+      - pre_implementation_gate
+      - final_validation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/phase-accounting.yaml
+    - .ai/mission-state.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: behavior_contract
+    category: understanding
+    owner_agent: behavior_agent
+    purpose: Convert the user request into explicit behavior, scope, acceptance criteria, assumptions, non-goals, and ambiguity
+      records.
+    required_inputs:
+    - .ai/reports/01-active-context-manifest.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/02-behavior-contract.yaml
+    - .ai/reports/assumptions.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - planning/conventions.behavior-contract.yaml
+      - core/conventions.output-schema.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_behavior_contract_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.behavior_contract.entry
+      output_gate: gate.behavior_contract.output
+      handoff_gate: gate.behavior_contract.handoff
+    handoff:
+      consumed_by_phases:
+      - codebase_reconnaissance
+      - risk_classification
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - test_derivation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/02-behavior-contract.yaml
+    - .ai/reports/assumptions.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: codebase_reconnaissance
+    category: understanding
+    owner_agent: reconnaissance_agent
+    purpose: Inspect existing code, files, conventions, call sites, and reusable behavior before design decisions are made.
+    required_inputs:
+    - .ai/reports/02-behavior-contract.yaml
+    - .ai/reports/assumptions.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/03-codebase-reconnaissance.yaml
+    - .ai/reports/local-convention-candidates.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - planning/conventions.codebase-reconnaissance.yaml
+      - core/conventions.index.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_codebase_reconnaissance_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.codebase_reconnaissance.entry
+      output_gate: gate.codebase_reconnaissance.output
+      handoff_gate: gate.codebase_reconnaissance.handoff
+    handoff:
+      consumed_by_phases:
+      - local_alignment
+      - architecture_decomposition
+      - draft_role_pass
+      - artifact_reuse_analysis
+      - call_site_impact_analysis
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/03-codebase-reconnaissance.yaml
+    - .ai/reports/local-convention-candidates.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: local_alignment
+    category: understanding
+    owner_agent: reconnaissance_agent
+    purpose: Compare local project conventions against global conventions and record compatible or conflicting local signals.
+    required_inputs:
+    - .ai/reports/03-codebase-reconnaissance.yaml
+    - .ai/reports/local-convention-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/local-alignment.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - planning/conventions.local-alignment.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_local_alignment_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.local_alignment.entry
+      output_gate: gate.local_alignment.output
+      handoff_gate: gate.local_alignment.handoff
+    handoff:
+      consumed_by_phases: []
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/local-alignment.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: risk_classification
+    category: classification
+    owner_agent: classification_agent
+    purpose: Classify mission and change risk so downstream phases can tighten gates and require followups.
+    required_inputs:
+    - .ai/reports/02-behavior-contract.yaml
+    - .ai/reports/assumptions.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/risk-classification.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - risk/conventions.risk-taxonomy.yaml
+      - risk/conventions.risk-resolution.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_risk_classification_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.risk_classification.entry
+      output_gate: gate.risk_classification.output
+      handoff_gate: gate.risk_classification.handoff
+    handoff:
+      consumed_by_phases: []
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/risk-classification.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: boundary_contract_classification
+    category: classification
+    owner_agent: classification_agent
+    purpose: Classify affected boundaries, contracts, public surfaces, compatibility obligations, and consumer risks.
+    required_inputs:
+    - .ai/reports/03-codebase-reconnaissance.yaml
+    - .ai/reports/local-convention-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/boundary-contract-classification.yaml
+    - .ai/reports/compatibility-decision.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - boundaries/conventions.boundary-taxonomy.yaml
+      - boundaries/conventions.boundary-classification.yaml
+      - contracts/conventions.contract-classification.yaml
+      - contracts/conventions.compatibility.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_boundary_contract_classification_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.boundary_contract_classification.entry
+      output_gate: gate.boundary_contract_classification.output
+      handoff_gate: gate.boundary_contract_classification.handoff
+    handoff:
+      consumed_by_phases: []
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/boundary-contract-classification.yaml
+    - .ai/reports/compatibility-decision.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: dependency_classification
+    category: classification
+    owner_agent: classification_agent
+    purpose: Classify static, runtime, external, cross-module, and test dependencies plus validation needs.
+    required_inputs:
+    - .ai/reports/03-codebase-reconnaissance.yaml
+    - .ai/reports/local-convention-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/dependency-classification.yaml
+    - .ai/reports/dependency-validation.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - dependencies/conventions.dependency-taxonomy.yaml
+      - dependencies/conventions.dependency-classification.yaml
+      - dependencies/conventions.dependency-validation.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_dependency_classification_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.dependency_classification.entry
+      output_gate: gate.dependency_classification.output
+      handoff_gate: gate.dependency_classification.handoff
+    handoff:
+      consumed_by_phases: []
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/dependency-classification.yaml
+    - .ai/reports/dependency-validation.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: architecture_decomposition
+    category: design
+    owner_agent: architecture_agent
+    purpose: Decompose behavior into capabilities, intents, atomic units, constraints, and artifact candidates before structure
+      is rendered.
+    required_inputs:
+    - .ai/reports/02-behavior-contract.yaml
+    - .ai/reports/assumptions.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/architecture-blueprint.yaml
+    - .ai/reports/artifact-candidates.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - architecture/conventions.architecture.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_architecture_decomposition_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.architecture_decomposition.entry
+      output_gate: gate.architecture_decomposition.output
+      handoff_gate: gate.architecture_decomposition.handoff
+    handoff:
+      consumed_by_phases:
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/architecture-blueprint.yaml
+    - .ai/reports/artifact-candidates.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: draft_role_pass
+    category: design
+    owner_agent: role_agent
+    purpose: Produce provisional role signals and mixed-responsibility findings before artifact actions are selected.
+    required_inputs:
+    - .ai/reports/architecture-blueprint.yaml
+    - .ai/reports/artifact-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/04-draft-role-signals.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - roles/conventions.role-taxonomy.yaml
+      - roles/conventions.role-resolution.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_draft_role_pass_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.draft_role_pass.entry
+      output_gate: gate.draft_role_pass.output
+      handoff_gate: gate.draft_role_pass.handoff
+    handoff:
+      consumed_by_phases:
+      - artifact_action_resolution
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/04-draft-role-signals.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: pattern_pressure_detection
+    category: design
+    owner_agent: pattern_agent
+    purpose: Detect pattern pressure without forcing pattern selection or structure decisions.
+    required_inputs:
+    - .ai/reports/04-draft-role-signals.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/pattern-pressure.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - patterns/conventions.pattern-selection.yaml
+      - patterns/conventions.pattern-catalog.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_pattern_pressure_detection_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.pattern_pressure_detection.entry
+      output_gate: gate.pattern_pressure_detection.output
+      handoff_gate: gate.pattern_pressure_detection.handoff
+    handoff:
+      consumed_by_phases:
+      - pattern_selection
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/pattern-pressure.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: artifact_reuse_analysis
+    category: design
+    owner_agent: artifact_action_agent
+    purpose: Analyze existing artifacts for reuse, modification, split, extraction, replacement, or creation opportunities.
+    required_inputs:
+    - .ai/reports/04-draft-role-signals.yaml
+    - .ai/reports/03-codebase-reconnaissance.yaml
+    - .ai/reports/local-convention-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/artifact-reuse-analysis.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - actions/conventions.action-taxonomy.yaml
+      - actions/conventions.action-resolution.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_artifact_reuse_analysis_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.artifact_reuse_analysis.entry
+      output_gate: gate.artifact_reuse_analysis.output
+      handoff_gate: gate.artifact_reuse_analysis.handoff
+    handoff:
+      consumed_by_phases:
+      - artifact_action_resolution
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/artifact-reuse-analysis.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: artifact_action_resolution
+    category: design
+    owner_agent: artifact_action_agent
+    purpose: Select artifact actions for candidates and record rejected alternatives, collisions, and required followups.
+    required_inputs:
+    - .ai/reports/artifact-reuse-analysis.yaml
+    - .ai/reports/pattern-pressure.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/05-artifact-actions.yaml
+    - .ai/reports/post-action-artifact-candidates.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - actions/conventions.action-resolution.yaml
+      - actions/conventions.action-collisions.yaml
+      - actions/conventions.action-followups.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_artifact_action_resolution_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.artifact_action_resolution.entry
+      output_gate: gate.artifact_action_resolution.output
+      handoff_gate: gate.artifact_action_resolution.handoff
+    handoff:
+      consumed_by_phases:
+      - refactor_strategy_selection
+      - call_site_impact_analysis
+      - structure_rendering
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/05-artifact-actions.yaml
+    - .ai/reports/post-action-artifact-candidates.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: refactor_strategy_selection
+    category: design
+    owner_agent: refactor_strategy_agent
+    purpose: Select behavior-preserving refactor strategy and preservation requirements when refactor-like actions are selected.
+    required_inputs:
+    - .ai/reports/05-artifact-actions.yaml
+    - .ai/reports/post-action-artifact-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/06-refactor-strategy.yaml
+    - .ai/reports/behavior-preservation-requirements.yaml
+    - .ai/reports/refactor-required-followups.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - refactoring/conventions.refactor-strategy.yaml
+      - refactoring/conventions.behavior-preservation.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_refactor_strategy_selection_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.refactor_strategy_selection.entry
+      output_gate: gate.refactor_strategy_selection.output
+      handoff_gate: gate.refactor_strategy_selection.handoff
+    handoff:
+      consumed_by_phases: []
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/06-refactor-strategy.yaml
+    - .ai/reports/behavior-preservation-requirements.yaml
+    - .ai/reports/refactor-required-followups.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: call_site_impact_analysis
+    category: design
+    owner_agent: impact_agent
+    purpose: Identify direct call sites, imports, consumers, dynamic references, and invocation paths affected by selected
+      actions.
+    required_inputs:
+    - .ai/reports/05-artifact-actions.yaml
+    - .ai/reports/post-action-artifact-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/call-site-impact.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - dependencies/conventions.import-rules.yaml
+      - dependencies/conventions.dependency-direction-rules.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_call_site_impact_analysis_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.call_site_impact_analysis.entry
+      output_gate: gate.call_site_impact_analysis.output
+      handoff_gate: gate.call_site_impact_analysis.handoff
+    handoff:
+      consumed_by_phases:
+      - change_impact_analysis
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/call-site-impact.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: change_impact_analysis
+    category: design
+    owner_agent: impact_agent
+    purpose: Summarize total impact across artifacts, contracts, dependencies, tests, consumers, and sequence implications.
+    required_inputs:
+    - .ai/reports/call-site-impact.yaml
+    - .ai/reports/06-refactor-strategy.yaml
+    - .ai/reports/behavior-preservation-requirements.yaml
+    - .ai/reports/refactor-required-followups.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/07-change-impact.yaml
+    - .ai/reports/consumer-impact.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - contracts/conventions.compatibility.yaml
+      - dependencies/conventions.dependency-validation.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_change_impact_analysis_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.change_impact_analysis.entry
+      output_gate: gate.change_impact_analysis.output
+      handoff_gate: gate.change_impact_analysis.handoff
+    handoff:
+      consumed_by_phases:
+      - final_role_assignment
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/07-change-impact.yaml
+    - .ai/reports/consumer-impact.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: final_role_assignment
+    category: design
+    owner_agent: role_agent
+    purpose: Assign final artifact roles after actions and impact are known, resolving collisions and rejected role alternatives.
+    required_inputs:
+    - .ai/reports/05-artifact-actions.yaml
+    - .ai/reports/post-action-artifact-candidates.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/08-final-role-assignment.yaml
+    - .ai/reports/role-collision-resolution.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - roles/conventions.role-resolution.yaml
+      - roles/conventions.role-collisions.yaml
+      - roles/conventions.role-placement.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_final_role_assignment_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.final_role_assignment.entry
+      output_gate: gate.final_role_assignment.output
+      handoff_gate: gate.final_role_assignment.handoff
+    handoff:
+      consumed_by_phases:
+      - pattern_selection
+      - structure_rendering
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/08-final-role-assignment.yaml
+    - .ai/reports/role-collision-resolution.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: pattern_selection
+    category: design
+    owner_agent: pattern_agent
+    purpose: Select a justified pattern or no_pattern after pressure, roles, actions, restrictions, and compatibility are
+      known.
+    required_inputs:
+    - .ai/reports/08-final-role-assignment.yaml
+    - .ai/reports/role-collision-resolution.yaml
+    - .ai/reports/pattern-pressure.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/pattern-decision-log.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - patterns/conventions.pattern-selection.yaml
+      - patterns/conventions.pattern-restrictions.yaml
+      - patterns/conventions.role-pattern-compatibility.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_pattern_selection_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.pattern_selection.entry
+      output_gate: gate.pattern_selection.output
+      handoff_gate: gate.pattern_selection.handoff
+    handoff:
+      consumed_by_phases:
+      - structure_rendering
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/pattern-decision-log.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: structure_rendering
+    category: design
+    owner_agent: structure_agent
+    purpose: Render minimum sufficient folder/file structure from roles, actions, patterns, local alignment, and dependency
+      constraints.
+    required_inputs:
+    - .ai/reports/08-final-role-assignment.yaml
+    - .ai/reports/role-collision-resolution.yaml
+    - .ai/reports/pattern-decision-log.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/structure-plan.yaml
+    - .ai/reports/final-file-tree.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - architecture/conventions.structure-strategy.yaml
+      - architecture/conventions.structure.yaml
+      - boundaries/conventions.boundary-crossing-rules.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_structure_rendering_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.structure_rendering.entry
+      output_gate: gate.structure_rendering.output
+      handoff_gate: gate.structure_rendering.handoff
+    handoff:
+      consumed_by_phases:
+      - test_derivation
+      - implementation_sequence
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/structure-plan.yaml
+    - .ai/reports/final-file-tree.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: test_derivation
+    category: verification_planning
+    owner_agent: testing_agent
+    purpose: Derive required tests, regression expectations, characterization tests, validation commands, and test gaps.
+    required_inputs:
+    - .ai/reports/02-behavior-contract.yaml
+    - .ai/reports/assumptions.yaml
+    - .ai/reports/07-change-impact.yaml
+    - .ai/reports/consumer-impact.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/09-test-plan.yaml
+    - .ai/reports/regression-test-plan.yaml
+    - .ai/reports/characterization-test-plan.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - testing/conventions.testing-taxonomy.yaml
+      - testing/conventions.testing-matrix.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_test_derivation_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.test_derivation.entry
+      output_gate: gate.test_derivation.output
+      handoff_gate: gate.test_derivation.handoff
+    handoff:
+      consumed_by_phases:
+      - implementation_sequence
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/09-test-plan.yaml
+    - .ai/reports/regression-test-plan.yaml
+    - .ai/reports/characterization-test-plan.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: implementation_sequence
+    category: execution_planning
+    owner_agent: execution_planning_agent
+    purpose: Produce deterministic implementation steps, step dependencies, affected files, and expected temporary failures.
+    required_inputs:
+    - .ai/reports/structure-plan.yaml
+    - .ai/reports/final-file-tree.yaml
+    - .ai/reports/09-test-plan.yaml
+    - .ai/reports/regression-test-plan.yaml
+    - .ai/reports/characterization-test-plan.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/10-implementation-sequence.yaml
+    - .ai/reports/checkpoint-groups.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - execution/conventions.implementation-sequence.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_implementation_sequence_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.implementation_sequence.entry
+      output_gate: gate.implementation_sequence.output
+      handoff_gate: gate.implementation_sequence.handoff
+    handoff:
+      consumed_by_phases:
+      - checkpoint_validation_plan
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/10-implementation-sequence.yaml
+    - .ai/reports/checkpoint-groups.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: checkpoint_validation_plan
+    category: execution_planning
+    owner_agent: execution_planning_agent
+    purpose: Define checkpoint validation groups, pass/fail criteria, repair conditions, and validation commands.
+    required_inputs:
+    - .ai/reports/10-implementation-sequence.yaml
+    - .ai/reports/checkpoint-groups.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/checkpoint-validation-plan.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - execution/conventions.implementation-sequence.yaml
+      - testing/conventions.testing-matrix.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_checkpoint_validation_plan_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.checkpoint_validation_plan.entry
+      output_gate: gate.checkpoint_validation_plan.output
+      handoff_gate: gate.checkpoint_validation_plan.handoff
+    handoff:
+      consumed_by_phases:
+      - pre_implementation_gate
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/checkpoint-validation-plan.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: pre_implementation_gate
+    category: validation
+    owner_agent: pre_implementation_gate_agent
+    purpose: Decide whether implementation may begin by checking reports, gates, triggers, scopes, sequence, and permissions.
+    required_inputs:
+    - .ai/reports/checkpoint-validation-plan.yaml
+    - .ai/reports/10-implementation-sequence.yaml
+    - .ai/reports/checkpoint-groups.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/pre-implementation-gate.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - gates/conventions.gate-validation.yaml
+      - missions/conventions.mission-state.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_pre_implementation_gate_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    - block_implementation_unless_all_required_checks_pass
+    - set_implementation_allowed_only_when_gate_passes
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.pre_implementation_gate.entry
+      output_gate: gate.pre_implementation_gate.output
+      handoff_gate: gate.pre_implementation_gate.handoff
+    handoff:
+      consumed_by_phases:
+      - implementation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/pre-implementation-gate.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: implementation
+    category: execution
+    owner_agent: implementation_agent
+    purpose: Apply approved code changes only within allowed scope and record changed files, validation commands, and results.
+    required_inputs:
+    - .ai/reports/pre-implementation-gate.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/changed-file-manifest.yaml
+    - .ai/reports/implementation-result.yaml
+    - .ai/reports/checkpoint-results.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - execution/conventions.implementation-sequence.yaml
+      - agents/conventions.agent-permissions.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_implementation_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    - verify_pre_implementation_gate_passed
+    - edit_only_allowed_scope
+    - record_changed_file_manifest
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.implementation.entry
+      output_gate: gate.implementation.output
+      handoff_gate: gate.implementation.handoff
+    handoff:
+      consumed_by_phases:
+      - post_implementation_validation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/changed-file-manifest.yaml
+    - .ai/reports/implementation-result.yaml
+    - .ai/reports/checkpoint-results.yaml
+    forbidden_write_scope: []
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: failure_classification
+    category: repair
+    owner_agent: failure_analysis_agent
+    purpose: Classify validation or implementation failures before repair, rerun, revision, or blocking is selected.
+    required_inputs:
+    - .ai/reports/post-implementation-validation.yaml
+    - .ai/reports/failure-report.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/failure-classification.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - execution/conventions.feedback-loop.yaml
+      - revisions/conventions.revision-taxonomy.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_failure_classification_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.failure_classification.entry
+      output_gate: gate.failure_classification.output
+      handoff_gate: gate.failure_classification.handoff
+    handoff:
+      consumed_by_phases:
+      - feedback_repair
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/failure-classification.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: feedback_repair
+    category: repair
+    owner_agent: repair_agent
+    purpose: Apply authorized repair only when failure classification and repair permissions allow it.
+    required_inputs:
+    - .ai/reports/failure-classification.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/repair-plan.yaml
+    - .ai/reports/feedback-repair-result.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - execution/conventions.feedback-loop.yaml
+      - revisions/conventions.rerun-policy.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_feedback_repair_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.feedback_repair.entry
+      output_gate: gate.feedback_repair.output
+      handoff_gate: gate.feedback_repair.handoff
+    handoff:
+      consumed_by_phases:
+      - post_implementation_validation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/repair-plan.yaml
+    - .ai/reports/feedback-repair-result.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: post_implementation_validation
+    category: validation
+    owner_agent: validation_agent
+    purpose: Validate implementation results, scope adherence, changed files, sequence adherence, and test/build evidence.
+    required_inputs:
+    - .ai/reports/changed-file-manifest.yaml
+    - .ai/reports/implementation-result.yaml
+    - .ai/reports/checkpoint-results.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/post-implementation-validation.yaml
+    - .ai/reports/failure-report.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - gates/conventions.gate-validation.yaml
+      - reports/conventions.report-artifacts.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_post_implementation_validation_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.post_implementation_validation.entry
+      output_gate: gate.post_implementation_validation.output
+      handoff_gate: gate.post_implementation_validation.handoff
+    handoff:
+      consumed_by_phases:
+      - failure_classification
+      - final_validation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/post-implementation-validation.yaml
+    - .ai/reports/failure-report.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: trigger_review
+    category: validation
+    owner_agent: alpha_controller
+    purpose: Review, schedule, resolve, block, or invalidate emitted runtime triggers before blocked transitions continue.
+    required_inputs: []
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/trigger-review.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - triggers/conventions.trigger-resolution.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_trigger_review_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.trigger_review.entry
+      output_gate: gate.trigger_review.output
+      handoff_gate: gate.trigger_review.handoff
+    handoff:
+      consumed_by_phases:
+      - pre_implementation_gate
+      - final_validation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/trigger-review.yaml
+    - .ai/mission-state.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: report_artifact_validation
+    category: reporting
+    owner_agent: alpha_controller
+    purpose: Validate required report files, schemas, lifecycle states, and console-only output failures.
+    required_inputs: []
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/report-artifact-validation.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - reports/conventions.report-artifacts.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_report_artifact_validation_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.report_artifact_validation.entry
+      output_gate: gate.report_artifact_validation.output
+      handoff_gate: gate.report_artifact_validation.handoff
+    handoff:
+      consumed_by_phases:
+      - pre_implementation_gate
+      - final_validation
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/report-artifact-validation.yaml
+    - .ai/mission-state.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  - phase_id: final_validation
+    category: validation
+    owner_agent: validation_agent
+    purpose: Produce the final mission result only after required phases, reports, gates, triggers, revisions, and implementation
+      state are valid.
+    required_inputs:
+    - .ai/reports/trigger-review.yaml
+    - .ai/reports/report-artifact-validation.yaml
+    - .ai/reports/post-implementation-validation.yaml
+    - .ai/reports/failure-report.yaml
+    - .ai/reports/phase-accounting.yaml
+    optional_inputs: []
+    required_outputs:
+    - .ai/reports/99-validation-summary.yaml
+    - .ai/reports/final-unresolved-items.yaml
+    optional_outputs: []
+    allowed_conventions:
+      required_files:
+      - reports/conventions.report-artifacts.yaml
+      - missions/conventions.mission-state.yaml
+      - gates/conventions.gate-validation.yaml
+      optional_files:
+      - core/conventions.index.yaml
+      - reports/conventions.report-artifacts.yaml
+    must_do:
+    - execute_only_final_validation_scope
+    - consume_declared_inputs_only
+    - write_all_required_outputs_as_files
+    - record_decisions_with_evidence_or_no_evidence_marker
+    - emit_declared_triggers_when_conditions_match
+    - request_revision_when_required_input_is_invalid_or_insufficient
+    - fail_when_required_reports_or_triggers_are_unresolved
+    - write_final_summary_file
+    must_not_do:
+    - perform_out_of_phase_work
+    - bypass_or_mark_own_gate_passed
+    - write_forbidden_files
+    - modify_prior_phase_reports_unless_phase_contract_explicitly_allows_revision
+    - invent_unknown_phase_or_agent
+    - weaken_gate_or_handoff_requirements
+    - edit_source_code
+    entry_conditions:
+    - phase appears in active_phase_plan
+    - owner_agent contract/prompt/permissions exist
+    - required inputs exist and are not invalidated
+    - entry gate passes
+    exit_conditions:
+    - required outputs exist at declared paths
+    - output gate passes
+    - emitted triggers and revisions are registered
+    - handoff gate passes before downstream consumption
+    gate_refs:
+      entry_gate: gate.final_validation.entry
+      output_gate: gate.final_validation.output
+      handoff_gate: gate.final_validation.handoff
+    handoff:
+      consumed_by_phases: []
+      may_emit_triggers:
+      - phase_revision_required
+      - required_report_missing
+      - report_schema_invalid
+    allowed_write_scope:
+    - .ai/reports/99-validation-summary.yaml
+    - .ai/reports/final-unresolved-items.yaml
+    forbidden_write_scope:
+    - src/**
+    - test/**
+    - package.json
+    - tsconfig*.json
+    blocking_fail_conditions:
+    - missing_required_input
+    - required_output_missing
+    - output_schema_invalid
+    - unauthorized_write
+    - active_unresolved_trigger_blocks_next_phase
+    - handoff_not_consumable
+    integration_contract:
+      consumes:
+      - agent_contract
+      - agent_permission_profile
+      - report_registry
+      - gate_template
+      - handoff_policy
+      produces:
+      - phase_status_update
+      - report_outputs
+      - trigger_candidates
+      - handoff_candidates
+  phase_contract_invariants:
+    absolute_rules:
+    - id: PHASE-CONTRACT-ABS-001
+      rule: Every phase taxonomy value must have exactly one contract.
+      fail_condition: phase_missing_or_duplicate_contract
+    - id: PHASE-CONTRACT-ABS-002
+      rule: Every contract owner_agent must exist in the agent taxonomy and match phase ownership mapping.
+      fail_condition: phase_contract_unknown_or_mismatched_owner_agent
+    - id: PHASE-CONTRACT-ABS-003
+      rule: Every required output must be a durable file or explicit mission-state update declared in the report/state registry.
+      fail_condition: phase_required_output_not_registered
+    - id: PHASE-CONTRACT-ABS-004
+      rule: A phase may not write outside allowed_write_scope or read outside declared input/permission scope.
+      fail_condition: phase_scope_violation
+    - id: PHASE-CONTRACT-ABS-005
+      rule: Phase contracts must reference gate IDs but must not define gate checks or pass/fail logic.
+      fail_condition: phase_contract_defined_gate_logic
+  phase_contract_output_schema:
+    required_fields:
+    - phase_id
+    - contract_status
+    - owner_agent
+    - required_inputs
+    - required_outputs
+    - gate_refs
+    - blocking_fail_conditions
+validation:
+  required_checks:
+  - id: PHASE-CONTRACT-CHECK-001
+    check: one_contract_per_phase
+    applies_when:
+      phase_contract_registry_loaded: true
+  - id: PHASE-CONTRACT-CHECK-002
+    check: contract_io_scope_and_gate_refs_valid
+    applies_when:
+      phase_contract_registry_loaded: true
+  fail_conditions:
+  - id: PHASE-CONTRACT-001
+    condition: phase_missing_or_duplicate_contract
+    message: Every phase must have exactly one contract.
+    severity: error
+  - id: PHASE-CONTRACT-002
+    condition: phase_contract_redefines_external_subsystem_authority
+    message: Phase contracts may reference external subsystems but not redefine them.
+    severity: error

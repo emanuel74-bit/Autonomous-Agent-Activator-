@@ -1,0 +1,1196 @@
+version: '1.0'
+file:
+  name: conventions.trigger-taxonomy.yaml
+  path: triggers/conventions.trigger-taxonomy.yaml
+  role: trigger_vocabulary_contract
+  executability: vocabulary
+purpose: Define trigger categories, statuses, trigger types, status semantics, trigger record schema, and per-trigger emission meaning.
+ownership:
+  owns:
+  - trigger_category_enum
+  - trigger_status_enum
+  - trigger_status_definitions
+  - trigger_type_enum
+  - trigger_type_definitions
+  - trigger_record_schema
+  - trigger_identity_rules
+  does_not_own:
+  - trigger_resolution_matrix
+  - trigger_emission_policy
+  - trigger_validation_algorithm
+  - mission_state_storage
+activation:
+  mode: reference_only
+  activates_when:
+  - trigger_values_are_referenced
+  skips_when: []
+inputs:
+  required: []
+  optional: []
+outputs:
+  produces:
+  - trigger_taxonomy
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  optional_files: []
+sections:
+  trigger_category_enum:
+    allowed:
+    - action
+    - approval
+    - behavior_scope
+    - boundary
+    - contract
+    - dependency
+    - execution
+    - failure
+    - impact
+    - implementation
+    - mission
+    - pattern
+    - reconnaissance
+    - refactor
+    - repair
+    - report
+    - revision
+    - risk
+    - role
+    - validation
+  trigger_status_enum:
+    allowed:
+    - active
+    - scheduled
+    - resolved
+    - blocked
+    - invalidated
+  trigger_status_definitions:
+    active:
+      definition: A trigger has been emitted but has not yet been routed to a required action, blocking decision, scheduled phase, required report, or explicit block
+        record.
+      terminal: false
+      blocks_downstream: true
+    scheduled:
+      definition: The trigger has an assigned resolution path and the required phase, report, approval, or action has been added to the active execution plan.
+      terminal: false
+      blocks_downstream: false
+    resolved:
+      definition: The required trigger action has completed and the trigger no longer blocks downstream execution.
+      terminal: true
+      blocks_downstream: false
+    blocked:
+      definition: The trigger cannot be resolved under the current mission state and must block the target phase or mission completion with an explicit reason.
+      terminal: true
+      blocks_downstream: true
+    invalidated:
+      definition: The trigger was superseded by a revision, rerun, replacement report, or newer trigger record and must not drive new scheduling.
+      terminal: true
+      blocks_downstream: false
+  trigger_type_enum:
+    allowed:
+    - behavior_change_requested
+    - public_contract_change_possible
+    - public_contract_change_confirmed
+    - security_sensitive_behavior_possible
+    - existing_artifact_found
+    - dependency_wiring_changed
+    - mixed_responsibility_possible
+    - mixed_responsibility_detected
+    - likely_extract_target_detected
+    - likely_split_target_detected
+    - role_collision_possible
+    - pattern_pressure_possible
+    - pattern_pressure_detected
+    - pattern_selection_required
+    - refactor_like_action_selected
+    - behavior_lock_required
+    - checkpointed_sequence_required
+    - compatibility_decision_required
+    - boundary_validation_required
+    - dependency_validation_required
+    - high_risk_detected
+    - dynamic_reference_risk_detected
+    - consumer_impact_detected
+    - call_site_update_required
+    - additional_contract_review_required
+    - risk_reclassification_required
+    - phase_revision_required
+    - approval_before_implementation_required
+    - implementation_blocked
+    - implementation_allowed
+    - implementation_failure_detected
+    - validation_required
+    - unexpected_file_changed
+    - post_validation_failed
+    - repair_required
+    - final_validation_ready
+    - required_report_missing
+    - report_schema_invalid
+    - mission_complete
+    - mission_blocked
+    - rerun_required
+  trigger_type_definitions:
+    behavior_change_requested:
+      definition: A requested or discovered change alters observable behavior and therefore requires behavior contract review before implementation.
+      category: behavior_scope
+      allowed_emitters:
+      - behavior_agent
+      - validation_agent
+      - failure_analysis_agent
+      positive_signals:
+      - changed acceptance criterion
+      - new expected behavior
+      - preserved behavior no longer preserved
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - architecture_decomposition
+      - test_derivation
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    public_contract_change_possible:
+      definition: Evidence suggests a public contract may change, but compatibility has not yet been classified.
+      category: contract
+      allowed_emitters:
+      - classification_agent
+      - artifact_action_agent
+      - impact_agent
+      positive_signals:
+      - public API, DTO, event, export, or consumer-visible artifact is modified
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - artifact_action_resolution
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    public_contract_change_confirmed:
+      definition: A public contract change has been classified as present and must be handled before implementation or final validation.
+      category: contract
+      allowed_emitters:
+      - classification_agent
+      positive_signals:
+      - boundary-contract-classification confirms public surface change
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_report
+      default_blocking_before:
+      - pre_implementation_gate
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    security_sensitive_behavior_possible:
+      definition: A change touches authentication, authorization, secrets, user data, tenant boundaries, or other security-sensitive behavior.
+      category: risk
+      allowed_emitters:
+      - classification_agent
+      - risk_agent
+      - validation_agent
+      positive_signals:
+      - security-sensitive file, boundary, permission, or data flow involved
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: tighten_gate_strictness
+      default_blocking_before:
+      - pre_implementation_gate
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    existing_artifact_found:
+      definition: An existing artifact can satisfy or partially satisfy the requested behavior and must be considered before creating a new artifact.
+      category: reconnaissance
+      allowed_emitters:
+      - reconnaissance_agent
+      - artifact_action_agent
+      positive_signals:
+      - source path and matching responsibility evidence
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_phase
+      default_blocking_before:
+      - artifact_action_resolution
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    dependency_wiring_changed:
+      definition: The change affects dependency direction, provider wiring, module exports, imports, injection, runtime dependency setup, or integration wiring.
+      category: dependency
+      allowed_emitters:
+      - classification_agent
+      - implementation_agent
+      - impact_agent
+      positive_signals:
+      - import/provider/module/runtime dependency evidence
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - structure_rendering
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    mixed_responsibility_possible:
+      definition: An artifact may contain more than one responsibility and requires draft role review or action resolution.
+      category: role
+      allowed_emitters:
+      - role_agent
+      - architecture_agent
+      positive_signals:
+      - artifact signals more than one role category
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - artifact_action_resolution
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    mixed_responsibility_detected:
+      definition: An artifact has confirmed mixed responsibility and requires action resolution to consider split, extract, move, or refactor actions.
+      category: role
+      allowed_emitters:
+      - role_agent
+      positive_signals:
+      - draft role signals confirm multiple competing responsibilities
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_phase
+      default_blocking_before:
+      - final_role_assignment
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    likely_extract_target_detected:
+      definition: A portion of an artifact is likely independently meaningful and may need extraction.
+      category: action
+      allowed_emitters:
+      - role_agent
+      - artifact_action_agent
+      positive_signals:
+      - cohesive subset has distinct responsibility, inputs, and consumers
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_phase
+      default_blocking_before:
+      - final_role_assignment
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    likely_split_target_detected:
+      definition: An artifact likely needs to be split into multiple artifacts because responsibilities or flows conflict.
+      category: action
+      allowed_emitters:
+      - role_agent
+      - artifact_action_agent
+      positive_signals:
+      - separate responsibilities cannot remain in one artifact without boundary confusion
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_phase
+      default_blocking_before:
+      - final_role_assignment
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    role_collision_possible:
+      definition: Two or more roles may apply to the same artifact and role collision handling must run before final role assignment.
+      category: role
+      allowed_emitters:
+      - role_agent
+      positive_signals:
+      - multiple candidate roles with unresolved priority
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - structure_rendering
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    pattern_pressure_possible:
+      definition: Evidence may indicate design-pattern pressure but not enough to select a pattern yet.
+      category: pattern
+      allowed_emitters:
+      - architecture_agent
+      - pattern_agent
+      positive_signals:
+      - creation, variation, workflow, adapter, event, or composition pressure signal
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - pattern_selection
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    pattern_pressure_detected:
+      definition: Pattern pressure is confirmed and pattern selection must decide between no-pattern and valid candidates before structure rendering.
+      category: pattern
+      allowed_emitters:
+      - pattern_agent
+      positive_signals:
+      - pattern-pressure report has confirmed pressure type
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - structure_rendering
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    pattern_selection_required:
+      definition: A downstream decision requires a binding pattern decision or explicit no-pattern decision.
+      category: pattern
+      allowed_emitters:
+      - pattern_agent
+      - structure_agent
+      positive_signals:
+      - structure or role arrangement depends on pattern decision
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - structure_rendering
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    refactor_like_action_selected:
+      definition: An action such as split, extract, move, rename, replace, merge, inline, or deprecate was selected and behavior preservation strategy is required.
+      category: refactor
+      allowed_emitters:
+      - artifact_action_agent
+      positive_signals:
+      - artifact-actions report contains refactor-like action
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - change_impact_analysis
+      - implementation_sequence
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    behavior_lock_required:
+      definition: Behavior must be explicitly locked before refactor or cleanup implementation can proceed.
+      category: refactor
+      allowed_emitters:
+      - refactor_strategy_agent
+      - testing_agent
+      positive_signals:
+      - behavior-preservation report required for selected actions
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_report
+      default_blocking_before:
+      - test_derivation
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    checkpointed_sequence_required:
+      definition: The implementation must be divided into checkpoints because the change has risk, multiple steps, or expected temporary failures.
+      category: execution
+      allowed_emitters:
+      - execution_planning_agent
+      - risk_agent
+      positive_signals:
+      - multi-step sequence or high-risk change detected
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    compatibility_decision_required:
+      definition: A compatibility decision report is required before implementation or final validation.
+      category: contract
+      allowed_emitters:
+      - classification_agent
+      - impact_agent
+      positive_signals:
+      - contract change or consumer impact requires compatibility classification
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_report
+      default_blocking_before:
+      - pre_implementation_gate
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    boundary_validation_required:
+      definition: Boundary validation must run because a crossing, leak risk, public surface, integration surface, or ownership change was detected.
+      category: boundary
+      allowed_emitters:
+      - classification_agent
+      - boundary_agent
+      - structure_agent
+      positive_signals:
+      - boundary classification or crossing rule evidence
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    dependency_validation_required:
+      definition: Dependency validation must run because dependency direction, imports, runtime wiring, or test exceptions changed.
+      category: dependency
+      allowed_emitters:
+      - classification_agent
+      - dependency_agent
+      - implementation_agent
+      positive_signals:
+      - dependency-classification or import graph evidence
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_report
+      default_blocking_before:
+      - pre_implementation_gate
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    high_risk_detected:
+      definition: Risk classification reached high or critical and stricter gates, reports, and validation must apply.
+      category: risk
+      allowed_emitters:
+      - risk_agent
+      - classification_agent
+      positive_signals:
+      - risk-classification report level high or critical
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: tighten_gate_strictness
+      default_blocking_before:
+      - pre_implementation_gate
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    dynamic_reference_risk_detected:
+      definition: A dynamic reference may be affected and static analysis cannot prove safety.
+      category: risk
+      allowed_emitters:
+      - reconnaissance_agent
+      - impact_agent
+      positive_signals:
+      - reflection, dynamic import, string-based lookup, event name, queue key, or runtime binding evidence
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: tighten_gate_strictness
+      default_blocking_before:
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    consumer_impact_detected:
+      definition: Known or possible consumers are affected and consumer impact reporting is required.
+      category: impact
+      allowed_emitters:
+      - impact_agent
+      - classification_agent
+      positive_signals:
+      - call sites, public exports, events, API contracts, or downstream consumers affected
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: require_report
+      default_blocking_before:
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    call_site_update_required:
+      definition: Call sites must be reviewed or updated before implementation can be considered complete.
+      category: impact
+      allowed_emitters:
+      - impact_agent
+      - implementation_agent
+      positive_signals:
+      - call-site-impact report indicates affected invocations
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - implementation_sequence
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    additional_contract_review_required:
+      definition: Existing contract evidence is insufficient and another contract review pass is required.
+      category: contract
+      allowed_emitters:
+      - classification_agent
+      - validation_agent
+      positive_signals:
+      - unknown consumer, unknown compatibility, or ambiguous contract surface
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    risk_reclassification_required:
+      definition: New evidence invalidates previous risk classification and risk classification must rerun.
+      category: risk
+      allowed_emitters:
+      - validation_agent
+      - alpha_controller
+      positive_signals:
+      - new high-risk evidence after prior classification
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - pre_implementation_gate
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    phase_revision_required:
+      definition: A prior phase output is incomplete, contradicted, invalid, or unsafe and must be revised before downstream execution continues.
+      category: revision
+      allowed_emitters:
+      - any_phase_agent
+      - validation_agent
+      - failure_analysis_agent
+      positive_signals:
+      - invalid input report, contradiction, missing field, or failed gate evidence
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: create_revision_request
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    approval_before_implementation_required:
+      definition: Implementation requires explicit approval because risk, compatibility, security, or scope policy demands it.
+      category: approval
+      allowed_emitters:
+      - pre_implementation_gate_agent
+      - risk_agent
+      positive_signals:
+      - approval policy or high-risk classification requires approval
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: block_until_approval
+      default_blocking_before:
+      - implementation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    implementation_blocked:
+      definition: Implementation cannot start or continue because a required gate, report, trigger, approval, or input is unresolved.
+      category: implementation
+      allowed_emitters:
+      - pre_implementation_gate_agent
+      - alpha_controller
+      positive_signals:
+      - pre-implementation gate blocking item
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: block_phase
+      default_blocking_before:
+      - implementation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    implementation_allowed:
+      definition: Pre-implementation gate passed and implementation may start under the declared scope.
+      category: implementation
+      allowed_emitters:
+      - pre_implementation_gate_agent
+      positive_signals:
+      - implementation_allowed true in pre-implementation gate report
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: allow_phase
+      default_blocking_before: []
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    implementation_failure_detected:
+      definition: Implementation or checkpoint validation failed and failure classification must run.
+      category: failure
+      allowed_emitters:
+      - implementation_agent
+      - validation_agent
+      positive_signals:
+      - test, build, lint, runtime, or checkpoint failure
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    validation_required:
+      definition: A validation pass is required before downstream completion because implementation, repair, report revision, or high-risk change occurred.
+      category: validation
+      allowed_emitters:
+      - implementation_agent
+      - repair_agent
+      - alpha_controller
+      positive_signals:
+      - changed files or repair result require validation
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    unexpected_file_changed:
+      definition: A file outside allowed scope changed and strict scope validation must run.
+      category: implementation
+      allowed_emitters:
+      - implementation_agent
+      - validation_agent
+      positive_signals:
+      - changed-file manifest contains unexpected path
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    post_validation_failed:
+      definition: Post-implementation validation failed and failure classification is required.
+      category: failure
+      allowed_emitters:
+      - validation_agent
+      positive_signals:
+      - post-implementation-validation report has blocking failures
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    repair_required:
+      definition: Failure classification allows repair and repair phase must be scheduled before final validation.
+      category: repair
+      allowed_emitters:
+      - failure_analysis_agent
+      positive_signals:
+      - repair_allowed true and unresolved failure exists
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    final_validation_ready:
+      definition: All required phases, reports, gates, handoffs, triggers, and revisions are ready for final validation.
+      category: validation
+      allowed_emitters:
+      - alpha_controller
+      positive_signals:
+      - no unresolved blockers and final validation prerequisites satisfied
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: schedule_phase
+      default_blocking_before: []
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    required_report_missing:
+      definition: A required report is missing and report artifact validation must block downstream execution.
+      category: report
+      allowed_emitters:
+      - alpha_controller
+      - report_validation
+      positive_signals:
+      - report registry marks required report missing
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: block_until_report_exists
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    report_schema_invalid:
+      definition: A report exists but fails its required schema or required-field checks.
+      category: report
+      allowed_emitters:
+      - report_validation
+      positive_signals:
+      - report validation failure
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: block_until_report_valid
+      default_blocking_before:
+      - final_validation
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    mission_complete:
+      definition: Final validation passed and mission can be marked complete.
+      category: mission
+      allowed_emitters:
+      - validation_agent
+      - alpha_controller
+      positive_signals:
+      - final validation summary status passed
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: mark_mission_complete
+      default_blocking_before: []
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    mission_blocked:
+      definition: Mission cannot proceed or complete because blocking items remain unresolved.
+      category: mission
+      allowed_emitters:
+      - alpha_controller
+      - validation_agent
+      positive_signals:
+      - unresolved trigger, missing report, failed gate, or blocked phase
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: mark_mission_blocked
+      default_blocking_before:
+      - mission_complete
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+    rerun_required:
+      definition: A phase or dependent output must rerun because previous output was invalidated or revalidation failed.
+      category: revision
+      allowed_emitters:
+      - alpha_controller
+      - failure_analysis_agent
+      positive_signals:
+      - revision policy selects rerun action
+      negative_signals:
+      - same condition already resolved by newer trigger record
+      - evidence belongs only to informational note and does not require runtime followup
+      - evidence contradicts trigger category or target action
+      required_evidence:
+        min_evidence_refs: 1
+        allow_no_evidence_marker: false
+        evidence_must_identify_source_phase: true
+      default_resolution_action: create_revision_request
+      default_blocking_before:
+      - mission_complete
+      status_on_emit: active
+      must_not_emit_when:
+      - required action already completed after the evidence timestamp
+      - trigger would duplicate an unresolved equivalent trigger without adding new evidence
+      - trigger type is being used to bypass a failed gate or required report
+  trigger_record_schema:
+    required_fields:
+    - trigger_id
+    - trigger_type
+    - category
+    - emitted_by_phase
+    - emitted_by_agent
+    - status
+    - reason
+    - evidence_refs
+    - required_phase_or_action
+    - blocking_before
+    - created_sequence
+    optional_fields:
+    - scheduled_phase
+    - required_report
+    - target_gate
+    - target_approval
+    - resolved_by_phase
+    - blocked_reason
+    - revision_request_ref
+    - superseded_by_trigger
+    - invalidated_by_revision
+  trigger_record_shape:
+    trigger_id: ''
+    trigger_type: ''
+    category: ''
+    emitted_by_phase: ''
+    emitted_by_agent: ''
+    status: active
+    reason: ''
+    evidence_refs: []
+    required_phase_or_action: ''
+    blocking_before: []
+    created_sequence: 0
+    scheduled_phase: ''
+    required_report: ''
+    target_gate: ''
+    target_approval: ''
+    resolved_by_phase: ''
+    blocked_reason: ''
+    revision_request_ref: ''
+    superseded_by_trigger: ''
+    invalidated_by_revision: ''
+  trigger_identity_rules:
+    dedupe_key_fields:
+    - trigger_type
+    - required_phase_or_action
+    - required_report
+    - target_gate
+    - target_approval
+    duplicate_policy: merge_evidence_when_equivalent_active_trigger_exists
+    supersession_policy: newer_trigger_may_supersede_older_trigger_only_when resolution_target_changes_or_prior_trigger_invalidated
+validation:
+  required_checks:
+  - id: TRIGGER-TAXONOMY-CHECK-001
+    check: every_trigger_type_has_definition
+    applies_when:
+      trigger_taxonomy_loaded: true
+  - id: TRIGGER-TAXONOMY-CHECK-002
+    check: every_trigger_status_has_terminal_and_blocking_semantics
+    applies_when:
+      trigger_status_referenced: true
+  fail_conditions:
+  - id: TRIGGER-TAXONOMY-001
+    condition: unknown_trigger_type
+    message: Trigger type must be defined in trigger_type_enum.allowed.
+    severity: error
+  - id: TRIGGER-TAXONOMY-002
+    condition: trigger_type_missing_definition
+    message: Every trigger type must have a definition, category, evidence requirement, allowed emitters, and default resolution action.
+    severity: error

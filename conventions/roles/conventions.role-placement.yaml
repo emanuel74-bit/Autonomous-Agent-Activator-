@@ -1,0 +1,1426 @@
+version: '1.0'
+file:
+  name: conventions.role-placement.yaml
+  path: roles/conventions.role-placement.yaml
+  role: role_layer_and_placement_affinity_contract
+  executability: placement_affinity_registry
+purpose: Provide advisory layer, suffix, and placement affinities without forcing folders.
+ownership:
+  owns:
+  - layer_affinity_by_role_family
+  - placement_affinity_by_role
+  - suffix_lookup
+  - placement_authority_rules
+  does_not_own:
+  - final_folder_structure
+  - structure_density_modes
+  - architecture_layer_assignment
+  - dependency_direction_rules
+activation:
+  mode: always
+  activates_when:
+  - roles are assigned
+  skips_when: []
+inputs:
+  required:
+  - role_assignment_table
+  - role_taxonomy
+  optional: []
+outputs:
+  produces:
+  - role_layer_affinity_table
+  - role_placement_affinity_table
+  - suffix_lookup_table
+dependencies:
+  required_files:
+  - roles/conventions.role-taxonomy.yaml
+  optional_files: []
+sections:
+  placement_policy:
+    authority: advisory_default
+    rules:
+    - Role placement suggests; structure strategy decides.
+    - A role does not automatically create a folder.
+    - Architecture remains source of truth for layer assignment.
+  layer_affinity_by_role_family:
+    transport:
+    - controller
+    - gateway
+    - webhook
+    application:
+    - use_case
+    - command
+    - query
+    - handler
+    - service
+    - orchestrator
+    - workflow
+    - job
+    - task
+    - processor
+    - selector
+    - strategy
+    - listener
+    - publisher
+    - projection
+    - read_model
+    domain:
+    - entity
+    - value_object
+    - aggregate
+    - domain_service
+    - domain_event
+    - rule
+    - invariant
+    - policy
+    - specification
+    infrastructure:
+    - repository
+    - query_builder
+    - schema
+    - model
+    - record
+    - migration
+    - seed
+    - read_model
+    - projection
+    - transaction
+    - unit_of_work
+    - client
+    - adapter
+    - consumer
+    - producer
+    - subscriber
+    - scheduler
+    boundary_or_shared:
+    - mapper
+    - normalizer
+    - formatter
+    - serializer
+    - parser
+    - dto
+    - request
+    - response
+    - interface
+    - port
+    - contract
+    - error
+    - exception
+    - error_code
+    - result
+    - types
+    - enum
+    - constants
+    - config
+  placement_affinity_by_role:
+    module:
+      role_family: structural_framework
+      default_layer_affinity: framework
+      folder_hint: module_root_or_composition_boundary
+      suffix: .module.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    controller:
+      role_family: transport_entry
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .controller.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    gateway:
+      role_family: transport_entry
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .gateway.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    webhook:
+      role_family: transport_entry
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .webhook.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    interceptor:
+      role_family: transport_entry
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .interceptor.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    middleware:
+      role_family: transport_entry
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .middleware.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    use_case:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .use-case.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    command:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .command.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    query:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .query.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    handler:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .handler.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    service:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .service.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    orchestrator:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .orchestrator.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    workflow:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .workflow.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    job:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .job.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    task:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .task.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    processor:
+      role_family: application_execution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .processor.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    entity:
+      role_family: domain_model
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .entity.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    value_object:
+      role_family: domain_model
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .value-object.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    aggregate:
+      role_family: domain_model
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .aggregate.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    domain_service:
+      role_family: domain_model
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .domain-service.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    domain_event:
+      role_family: domain_model
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .domain-event.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    rule:
+      role_family: domain_constraint
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .rule.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    invariant:
+      role_family: domain_constraint
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .invariant.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    validator:
+      role_family: domain_constraint
+      default_layer_affinity: domain
+      folder_hint: domain_model_or_domain_rules
+      suffix: .validator.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    policy:
+      role_family: decision
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .policy.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    specification:
+      role_family: decision
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .specification.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    guard:
+      role_family: decision
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .guard.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    selector:
+      role_family: decision
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .selector.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    strategy:
+      role_family: decision
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .strategy.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    mapper:
+      role_family: transformation
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .mapper.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    normalizer:
+      role_family: transformation
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .normalizer.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    formatter:
+      role_family: transformation
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .formatter.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    serializer:
+      role_family: transformation
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .serializer.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    parser:
+      role_family: transformation
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .parser.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    presenter:
+      role_family: transformation
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .presenter.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    dto:
+      role_family: transport_contract
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .dto.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    request:
+      role_family: transport_contract
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .request.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    response:
+      role_family: transport_contract
+      default_layer_affinity: interface
+      folder_hint: transport_or_contract_boundary
+      suffix: .response.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    interface:
+      role_family: architectural_boundary
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .interface.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    port:
+      role_family: architectural_boundary
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .port.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    contract:
+      role_family: architectural_boundary
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .contract.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    client:
+      role_family: integration_boundary
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .client.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    adapter:
+      role_family: integration_boundary
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .adapter.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    integration_event:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .integration-event.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    listener:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .listener.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    subscriber:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .subscriber.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    consumer:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .consumer.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    producer:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .producer.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    publisher:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .publisher.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    scheduler:
+      role_family: integration_async
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .scheduler.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    repository:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .repository.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    query_builder:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .query-builder.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    schema:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .schema.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    model:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .model.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    record:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .record.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    migration:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .migration.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    seed:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .seed.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    read_model:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .read-model.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    projection:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .projection.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    transaction:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .transaction.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    unit_of_work:
+      role_family: persistence_data
+      default_layer_affinity: infrastructure
+      folder_hint: infrastructure_or_external_boundary
+      suffix: .unit-of-work.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    factory:
+      role_family: construction_resolution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .factory.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    builder:
+      role_family: construction_resolution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .builder.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    provider:
+      role_family: construction_resolution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .provider.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    registry:
+      role_family: construction_resolution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .registry.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    resolver:
+      role_family: construction_resolution
+      default_layer_affinity: application
+      folder_hint: use_case_or_application_flow
+      suffix: .resolver.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    error:
+      role_family: error_result
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .error.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    exception:
+      role_family: error_result
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .exception.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    error_code:
+      role_family: error_result
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .error-code.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    result:
+      role_family: error_result
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .result.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    types:
+      role_family: type_static
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .types.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    enum:
+      role_family: type_static
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .enum.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    constants:
+      role_family: type_static
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .const.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    config:
+      role_family: type_static
+      default_layer_affinity: boundary_or_shared
+      folder_hint: shared_boundary_or_supporting_artifact
+      suffix: .config.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    unit_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix:
+      - .unit-test.ts
+      - .unit.spec.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    integration_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix:
+      - .integration-test.ts
+      - .integration.spec.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    e2e_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix:
+      - .e2e-test.ts
+      - .e2e.spec.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    contract_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .contract-test.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    api_contract_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .api-contract-test.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    event_contract_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .event-contract-test.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    architecture_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .architecture-test.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    boundary_test:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .boundary-test.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    mock:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .mock.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    stub:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .stub.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    fake:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .fake.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    spy:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .spy.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    fixture:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .fixture.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    test_factory:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .test-factory.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    test_builder:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .test-builder.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    assertion:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .assertion.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    matcher:
+      role_family: testing_verification
+      default_layer_affinity: test
+      folder_hint: test_scope
+      suffix: .matcher.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+    util:
+      role_family: fallback
+      default_layer_affinity: supporting
+      folder_hint: only_when_no_specific_folder_applies
+      suffix: .util.ts
+      placement_rules:
+      - placement is advisory unless structure strategy confirms it
+      - role does not create a folder by itself
+      - local project convention may narrow placement only when it does not violate architecture rules
+      forbidden_placements:
+      - folder chosen only by suffix without responsibility evidence
+      - placement that creates a forbidden dependency direction
+      - placement that hides a boundary crossing
+  suffix_lookup:
+    module: .module.ts
+    controller: .controller.ts
+    gateway: .gateway.ts
+    webhook: .webhook.ts
+    interceptor: .interceptor.ts
+    middleware: .middleware.ts
+    use_case: .use-case.ts
+    command: .command.ts
+    query: .query.ts
+    handler: .handler.ts
+    service: .service.ts
+    orchestrator: .orchestrator.ts
+    workflow: .workflow.ts
+    job: .job.ts
+    task: .task.ts
+    processor: .processor.ts
+    entity: .entity.ts
+    value_object: .value-object.ts
+    aggregate: .aggregate.ts
+    domain_service: .domain-service.ts
+    domain_event: .domain-event.ts
+    rule: .rule.ts
+    invariant: .invariant.ts
+    validator: .validator.ts
+    policy: .policy.ts
+    specification: .specification.ts
+    guard: .guard.ts
+    selector: .selector.ts
+    strategy: .strategy.ts
+    mapper: .mapper.ts
+    normalizer: .normalizer.ts
+    formatter: .formatter.ts
+    serializer: .serializer.ts
+    parser: .parser.ts
+    presenter: .presenter.ts
+    dto: .dto.ts
+    request: .request.ts
+    response: .response.ts
+    interface: .interface.ts
+    port: .port.ts
+    contract: .contract.ts
+    client: .client.ts
+    adapter: .adapter.ts
+    integration_event: .integration-event.ts
+    listener: .listener.ts
+    subscriber: .subscriber.ts
+    consumer: .consumer.ts
+    producer: .producer.ts
+    publisher: .publisher.ts
+    scheduler: .scheduler.ts
+    repository: .repository.ts
+    query_builder: .query-builder.ts
+    schema: .schema.ts
+    model: .model.ts
+    record: .record.ts
+    migration: .migration.ts
+    seed: .seed.ts
+    read_model: .read-model.ts
+    projection: .projection.ts
+    transaction: .transaction.ts
+    unit_of_work: .unit-of-work.ts
+    factory: .factory.ts
+    builder: .builder.ts
+    provider: .provider.ts
+    registry: .registry.ts
+    resolver: .resolver.ts
+    error: .error.ts
+    exception: .exception.ts
+    error_code: .error-code.ts
+    result: .result.ts
+    types: .types.ts
+    enum: .enum.ts
+    constants: .const.ts
+    config: .config.ts
+    unit_test:
+    - .unit-test.ts
+    - .unit.spec.ts
+    integration_test:
+    - .integration-test.ts
+    - .integration.spec.ts
+    e2e_test:
+    - .e2e-test.ts
+    - .e2e.spec.ts
+    contract_test: .contract-test.ts
+    api_contract_test: .api-contract-test.ts
+    event_contract_test: .event-contract-test.ts
+    architecture_test: .architecture-test.ts
+    boundary_test: .boundary-test.ts
+    mock: .mock.ts
+    stub: .stub.ts
+    fake: .fake.ts
+    spy: .spy.ts
+    fixture: .fixture.ts
+    test_factory: .test-factory.ts
+    test_builder: .test-builder.ts
+    assertion: .assertion.ts
+    matcher: .matcher.ts
+    util: .util.ts
+validation:
+  required_checks:
+  - placement_role_exists
+  - suffix_exists_for_role
+  - placement_does_not_override_structure_strategy
+  fail_conditions:
+  - placement_rule_forces_folder_creation
+  - placement_overrides_architecture_layer
+  - suffix_mismatch_with_role_taxonomy
+  - unknown_role_in_placement_affinity

@@ -1,0 +1,3247 @@
+version: '1.0'
+file:
+  name: conventions.pattern-catalog.yaml
+  path: patterns/conventions.pattern-catalog.yaml
+  role: pattern_catalog_contract
+  executability: vocabulary
+purpose: Define active design pattern vocabulary, pattern categories, semantic activation
+  criteria, required evidence, and rejection conditions.
+ownership:
+  owns:
+  - pattern_enum
+  - pattern_categories
+  - pattern_status_enum
+  - pattern_definition_schema
+  - pattern_definitions
+  does_not_own:
+  - pattern_selection_process
+  - role_pattern_compatibility_decisions
+  - structure_rendering
+  - selection process
+  - compatibility decisions
+  - structure rendering
+  - disallowed_patterns
+  - deferred_patterns
+  - restricted_patterns
+  - conditional_patterns
+  - anti_overengineering_rules
+activation:
+  mode: always
+  activates_when: []
+  skips_when: []
+inputs:
+  required: []
+  optional: []
+outputs:
+  produces:
+  - pattern_catalog_registry
+dependencies:
+  required_files: []
+  optional_files: []
+sections:
+  pattern_enum:
+    allowed:
+    - NoPattern
+    - Strategy
+    - FactoryMethod
+    - AbstractFactory
+    - Builder
+    - Adapter
+    - Facade
+    - Proxy
+    - Decorator
+    - Command
+    - ChainOfResponsibility
+    - Observer
+    - Mediator
+    - TemplateMethod
+    - State
+    - Specification
+    - Policy
+    - Repository
+    - UnitOfWork
+    - CQRS
+    - Outbox
+    - Saga
+    - Pipeline
+    - DomainEvent
+    - AntiCorruptionLayer
+    - Result
+    - ContractVersioning
+    - ServiceLocator
+    - Singleton
+    - Prototype
+    - Bridge
+    - Composite
+    - Flyweight
+    - Iterator
+    - Memento
+    - Visitor
+    - DependencyInjection
+    - PortsAndAdapters
+    - DataMapper
+    - Projection
+    - ReadModel
+    - EventSourcing
+    - Inbox
+    - IdempotencyKey
+    - RetryWithBackoff
+    - CircuitBreaker
+  pattern_status_enum:
+    allowed:
+    - active
+    - conditional
+    - restricted
+    - deferred
+    - disallowed
+  pattern_category_enum:
+    allowed:
+    - anti_pattern
+    - classic_gof.behavioral
+    - classic_gof.creational
+    - classic_gof.structural
+    - enterprise.architectural
+    - enterprise.contract
+    - enterprise.domain
+    - enterprise.error_handling
+    - enterprise.integration
+    - enterprise.persistence
+    - enterprise.read_model
+    - enterprise.resilience
+    - enterprise.structural
+    - enterprise.workflow
+    - none
+  pattern_categories:
+    classic_gof.creational:
+      definition: Focused on object creation mechanisms that increase flexibility
+        and reuse.
+      triggers:
+      - object creation is complex
+      - object type decided at runtime
+      - avoid direct constructor usage
+      - control instance lifecycle
+      - reduce coupling to concrete classes
+    classic_gof.structural:
+      definition: Focused on composing classes and objects into larger structures.
+      triggers:
+      - combine multiple components
+      - wrap or adapt existing code
+      - simplify complex subsystem
+      - optimize memory usage
+      - control access to object
+    classic_gof.behavioral:
+      definition: Focused on communication and responsibility between objects.
+      triggers:
+      - multiple objects interact
+      - behavior changes at runtime
+      - decouple sender and receiver
+      - define workflows or chains
+      - encapsulate algorithms
+    enterprise.domain:
+      definition: Domain-level patterns that isolate business rules, facts, or predicates
+        without leaking infrastructure concerns.
+      triggers:
+      - business decision logic repeats
+      - domain fact needs decoupled reactions
+      - predicate composition required
+    enterprise.persistence:
+      definition: Persistence patterns that isolate storage, transaction, or historical
+        state concerns from application/domain logic.
+      triggers:
+      - storage API leaks into application code
+      - transaction boundary spans multiple writes
+      - event history is source of truth
+    enterprise.integration:
+      definition: Integration patterns that protect system boundaries, external communication,
+        message reliability, and idempotency.
+      triggers:
+      - external model mismatch
+      - async message reliability required
+      - duplicate message/request risk exists
+    enterprise.workflow:
+      definition: Workflow patterns that make multi-step processing, orchestration,
+        or compensation explicit.
+      triggers:
+      - ordered processing stages
+      - long-running process
+      - compensating steps required
+    enterprise.architectural:
+      definition: Architecture-scale patterns that affect module boundaries, read/write
+        model separation, or dependency direction.
+      triggers:
+      - read/write model divergence
+      - external dependencies must be inverted
+      - boundary isolation required
+    enterprise.read_model:
+      definition: Read-side patterns for projections and query-optimized views.
+      triggers:
+      - derived read view
+      - query shape differs from write model
+      - projection updates required
+    enterprise.error_handling:
+      definition: Patterns for explicit recoverable outcomes and typed errors.
+      triggers:
+      - expected failures are part of normal flow
+      - callers need typed success/failure outcome
+    enterprise.contract:
+      definition: Patterns for public contract compatibility and version evolution.
+      triggers:
+      - multiple consumer versions
+      - breaking public contract risk
+      - migration window required
+    enterprise.structural:
+      definition: Implementation-structure patterns that preserve dependency visibility
+        and construction boundaries.
+      triggers:
+      - hidden concrete construction
+      - dependency substitution required
+      - framework provider wiring
+    enterprise.resilience:
+      definition: Resilience patterns for transient failure, dependency health, retry,
+        and fallback behavior.
+      triggers:
+      - external dependency instability
+      - transient failure retry needed
+      - failure cascade risk
+    none:
+      definition: Explicit no-pattern decision.
+      triggers:
+      - no confirmed pattern pressure
+    anti_pattern:
+      definition: Known pattern-like structure that is forbidden by default because
+        it harms boundaries or testability.
+      triggers:
+      - hidden dependency lookup
+      - global mutable access
+      - unbounded coupling
+  pattern_definition_schema:
+    required_fields:
+    - definition
+    - category
+    - status
+    - problem_it_solves
+    - use_when
+    - signals
+    - avoid_when
+    - reject_when
+    - introduced_roles
+    - compatible_roles
+    - simpler_alternatives
+    - required_evidence
+    - validation_checks
+    - fail_conditions
+  pattern_definitions:
+    NoPattern:
+      category: none
+      status: active
+      definition: Explicit decision that no design pattern should be introduced because
+        direct role decomposition is simpler, sufficient, and less coupled.
+      problem_it_solves: Prevents accidental abstraction when pattern pressure is
+        absent or speculative.
+      use_when:
+      - single stable implementation path exists
+      - role decomposition satisfies the behavior
+      - there is no meaningful variation axis
+      - pattern would introduce extra files without reducing complexity
+      signals:
+      - single behavior path
+      - no incompatible external interface
+      - no family of related objects
+      - no repeated workflow/handler chain
+      - no runtime strategy variation
+      avoid_when:
+      - pattern pressure is confirmed by evidence
+      - multiple variation axes exist
+      - boundary adaptation is required
+      - workflow orchestration is repeated enough to justify a named pattern
+      introduced_roles: []
+      compatible_roles: []
+      simpler_alternatives: []
+      positive_signals:
+      - single behavior path
+      - no incompatible external interface
+      - no family of related objects
+      - no repeated workflow/handler chain
+      - no runtime strategy variation
+      - single stable implementation path exists
+      - role decomposition satisfies the behavior
+      - there is no meaningful variation axis
+      - pattern would introduce extra files without reducing complexity
+      negative_signals:
+      - pattern pressure is confirmed by evidence
+      - multiple variation axes exist
+      - boundary adaptation is required
+      - workflow orchestration is repeated enough to justify a named pattern
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Strategy:
+      definition: Strategy is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - multiple interchangeable algorithms
+      signals:
+      - if/else selecting behavior
+      positive_signals:
+      - if/else selecting behavior
+      - multiple interchangeable algorithms
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id001
+      - strategy
+      - selector
+      - interface
+      - registry
+      compatible_roles: *id001
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    FactoryMethod:
+      definition: FactoryMethod is a creational design pattern used only when its
+        concrete problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.creational
+      status: active
+      problem_it_solves: Object creation varies enough that direct construction would
+        couple callers to concrete classes or construction branches.
+      use_when:
+      - subclasses decide object type
+      - object creation varies by context
+      signals:
+      - switch/if on type
+      - constructor logic branching
+      positive_signals:
+      - switch/if on type
+      - constructor logic branching
+      - subclasses decide object type
+      - object creation varies by context
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id002
+      - factory
+      - interface
+      compatible_roles: *id002
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    AbstractFactory:
+      definition: AbstractFactory is a creational design pattern used only when its
+        concrete problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.creational
+      status: active
+      problem_it_solves: Object creation varies enough that direct construction would
+        couple callers to concrete classes or construction branches.
+      use_when:
+      - families of related objects
+      - must enforce compatibility between objects
+      signals:
+      - multiple related product types
+      positive_signals:
+      - multiple related product types
+      - families of related objects
+      - must enforce compatibility between objects
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id003
+      - factory
+      - interface
+      - provider
+      compatible_roles: *id003
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Builder:
+      definition: Builder is a creational design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.creational
+      status: active
+      problem_it_solves: Object creation varies enough that direct construction would
+        couple callers to concrete classes or construction branches.
+      use_when:
+      - complex object construction
+      - step-by-step creation
+      signals:
+      - many optional parameters
+      - telescoping constructor
+      positive_signals:
+      - many optional parameters
+      - telescoping constructor
+      - complex object construction
+      - step-by-step creation
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id004
+      - builder
+      compatible_roles: *id004
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Adapter:
+      definition: Adapter is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: active
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - incompatible interfaces
+      - reuse legacy/external code
+      signals:
+      - interface mismatch
+      positive_signals:
+      - interface mismatch
+      - incompatible interfaces
+      - reuse legacy/external code
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id005
+      - adapter
+      - port
+      - client
+      - mapper
+      compatible_roles: *id005
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Facade:
+      definition: Facade is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: active
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - simplify complex subsystem
+      - provide unified interface
+      signals:
+      - many dependencies hidden behind one API
+      positive_signals:
+      - many dependencies hidden behind one API
+      - simplify complex subsystem
+      - provide unified interface
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id006
+      - service
+      - adapter
+      - orchestrator
+      compatible_roles: *id006
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Proxy:
+      definition: Proxy is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: active
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - control access to object
+      - lazy loading / remote access
+      signals:
+      - intercept calls
+      positive_signals:
+      - intercept calls
+      - control access to object
+      - lazy loading / remote access
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id007
+      - adapter
+      - guard
+      - service
+      - provider
+      compatible_roles: *id007
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Decorator:
+      definition: Decorator is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: active
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - add behavior dynamically
+      - avoid subclass explosion
+      signals:
+      - stackable responsibilities
+      positive_signals:
+      - stackable responsibilities
+      - add behavior dynamically
+      - avoid subclass explosion
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id008
+      - interface
+      - adapter
+      - service
+      compatible_roles: *id008
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Command:
+      definition: Command is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - encapsulate actions as objects
+      - support undo/redo
+      signals:
+      - queue, log, or execute commands
+      positive_signals:
+      - queue, log, or execute commands
+      - encapsulate actions as objects
+      - support undo/redo
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id009
+      - command
+      - handler
+      - result
+      compatible_roles: *id009
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    ChainOfResponsibility:
+      definition: ChainOfResponsibility is a behavioral design pattern used only when
+        its concrete problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - multiple handlers for request
+      - decouple sender from receiver
+      signals:
+      - pass request along chain
+      positive_signals:
+      - pass request along chain
+      - multiple handlers for request
+      - decouple sender from receiver
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id010
+      - handler
+      - registry
+      - processor
+      compatible_roles: *id010
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Observer:
+      definition: Observer is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - event-driven updates
+      - publish/subscribe
+      signals:
+      - state change notifications
+      positive_signals:
+      - state change notifications
+      - event-driven updates
+      - publish/subscribe
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id011
+      - domain_event
+      - integration_event
+      - publisher
+      - listener
+      - subscriber
+      compatible_roles: *id011
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Mediator:
+      definition: Mediator is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - reduce direct dependencies between components
+      signals:
+      - many-to-many communication chaos
+      positive_signals:
+      - many-to-many communication chaos
+      - reduce direct dependencies between components
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id012
+      - orchestrator
+      - handler
+      - publisher
+      - listener
+      compatible_roles: *id012
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    TemplateMethod:
+      definition: TemplateMethod is a behavioral design pattern used only when its
+        concrete problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: restricted
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - algorithm skeleton with overridable steps
+      signals:
+      - shared workflow with variations
+      positive_signals:
+      - shared workflow with variations
+      - algorithm skeleton with overridable steps
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id013
+      - service
+      - strategy
+      compatible_roles: *id013
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    State:
+      definition: State is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - object behavior depends on state
+      signals:
+      - large conditional state machine
+      positive_signals:
+      - large conditional state machine
+      - object behavior depends on state
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id014
+      - state
+      - strategy
+      - entity
+      - invariant
+      compatible_roles: *id014
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Specification:
+      category: enterprise.domain
+      status: active
+      definition: Encapsulates reusable domain/business predicates as composable objects
+        or functions without coupling callers to conditional logic.
+      problem_it_solves: Repeated or combinable business rules are scattered across
+        services, queries, or validators.
+      use_when:
+      - same predicate is reused in multiple use cases
+      - business rule needs named composition
+      - filtering criteria must be combined without duplicating conditionals
+      signals:
+      - duplicated boolean expressions
+      - rule composition with AND/OR/NOT
+      - business predicate appears in application and persistence flows
+      avoid_when:
+      - predicate is used once
+      - rule belongs inside an entity invariant
+      - simple inline condition is clearer
+      introduced_roles:
+      - specification
+      compatible_roles:
+      - specification
+      - policy
+      - validator
+      - query
+      simpler_alternatives:
+      - inline_condition
+      - policy
+      - validator
+      positive_signals:
+      - duplicated boolean expressions
+      - rule composition with AND/OR/NOT
+      - business predicate appears in application and persistence flows
+      - same predicate is reused in multiple use cases
+      - business rule needs named composition
+      - filtering criteria must be combined without duplicating conditionals
+      negative_signals:
+      - predicate is used once
+      - rule belongs inside an entity invariant
+      - simple inline condition is clearer
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Policy:
+      category: enterprise.domain
+      status: active
+      definition: Encapsulates a named decision rule or business choice whose inputs
+        and outputs are explicit and testable.
+      problem_it_solves: Decision logic is mixed into orchestration, controllers,
+        repositories, or unrelated domain objects.
+      use_when:
+      - a rule chooses allowed/denied/route/result based on business inputs
+      - same decision must be reused or tested independently
+      - policy can be named without becoming a strategy family
+      signals:
+      - decision branches in services
+      - eligibility checks
+      - authorization-like business rules
+      - pricing/routing/assignment rules
+      avoid_when:
+      - only one trivial condition exists
+      - decision is purely framework authorization guard
+      - algorithm family is interchangeable and Strategy fits better
+      introduced_roles:
+      - policy
+      compatible_roles:
+      - policy
+      - guard
+      - strategy
+      - validator
+      simpler_alternatives:
+      - inline_condition
+      - validator
+      positive_signals:
+      - decision branches in services
+      - eligibility checks
+      - authorization-like business rules
+      - pricing/routing/assignment rules
+      - a rule chooses allowed/denied/route/result based on business inputs
+      - same decision must be reused or tested independently
+      - policy can be named without becoming a strategy family
+      negative_signals:
+      - only one trivial condition exists
+      - decision is purely framework authorization guard
+      - algorithm family is interchangeable and Strategy fits better
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Repository:
+      category: enterprise.persistence
+      status: active
+      definition: Abstracts persistence access behind collection-oriented operations
+        for aggregates, records, or queryable models while hiding storage details
+        from application/domain logic.
+      problem_it_solves: Application or domain code directly depends on database APIs,
+        schemas, queries, or storage transactions.
+      use_when:
+      - persistence must be isolated from application/domain layers
+      - multiple operations belong to the same aggregate or data source
+      - storage API should not leak across module boundaries
+      signals:
+      - database calls in services/controllers
+      - repeated model queries
+      - need to mock persistence
+      - storage-specific query logic spread across code
+      avoid_when:
+      - simple external read client is enough
+      - logic is not persistence-related
+      - repository would become a god data service
+      introduced_roles:
+      - repository
+      - mapper
+      compatible_roles:
+      - repository
+      - mapper
+      - entity
+      - record
+      - model
+      simpler_alternatives:
+      - direct_adapter_for_external_read
+      - query_object
+      positive_signals:
+      - database calls in services/controllers
+      - repeated model queries
+      - need to mock persistence
+      - storage-specific query logic spread across code
+      - persistence must be isolated from application/domain layers
+      - multiple operations belong to the same aggregate or data source
+      - storage API should not leak across module boundaries
+      negative_signals:
+      - simple external read client is enough
+      - logic is not persistence-related
+      - repository would become a god data service
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    UnitOfWork:
+      category: enterprise.persistence
+      status: active
+      definition: Coordinates a set of repository changes inside a single transaction
+        or commit boundary.
+      problem_it_solves: Multiple persistence operations must succeed or fail atomically
+        across repositories or aggregates.
+      use_when:
+      - multiple repository writes share one transaction
+      - commit/rollback boundary must be explicit
+      - transaction state must not leak into domain logic
+      signals:
+      - manual transaction handling in services
+      - multiple saves in one workflow
+      - partial write failure risk
+      avoid_when:
+      - single write operation
+      - storage layer already provides sufficient atomic wrapper
+      - transaction does not cross responsibilities
+      introduced_roles:
+      - unit_of_work
+      - repository
+      - transaction
+      compatible_roles:
+      - unit_of_work
+      - repository
+      - transaction
+      simpler_alternatives:
+      - single_repository_operation
+      positive_signals:
+      - manual transaction handling in services
+      - multiple saves in one workflow
+      - partial write failure risk
+      - multiple repository writes share one transaction
+      - commit/rollback boundary must be explicit
+      - transaction state must not leak into domain logic
+      negative_signals:
+      - single write operation
+      - storage layer already provides sufficient atomic wrapper
+      - transaction does not cross responsibilities
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    CQRS:
+      category: enterprise.architectural
+      status: conditional
+      definition: Separates command/write models from query/read models when their
+        shapes, performance needs, consistency requirements, or ownership differ significantly.
+      problem_it_solves: Write-side behavior and read-side projection/query needs
+        pull the same model in conflicting directions.
+      use_when:
+      - read and write models have materially different shapes
+      - query optimization conflicts with write invariants
+      - commands and queries have distinct ownership or scaling needs
+      signals:
+      - complex read projections
+      - many query-specific DTOs
+      - write aggregate polluted by read concerns
+      - separate command and query handlers already emerging
+      avoid_when:
+      - CRUD model is simple
+      - read/write split is speculative
+      - separation would duplicate simple behavior
+      introduced_roles:
+      - command
+      - query
+      - handler
+      - read_model
+      - projection
+      compatible_roles:
+      - command
+      - query
+      - handler
+      - read_model
+      - projection
+      simpler_alternatives:
+      - separate_query_service
+      - repository_query_method
+      positive_signals:
+      - complex read projections
+      - many query-specific DTOs
+      - write aggregate polluted by read concerns
+      - separate command and query handlers already emerging
+      - read and write models have materially different shapes
+      - query optimization conflicts with write invariants
+      - commands and queries have distinct ownership or scaling needs
+      negative_signals:
+      - CRUD model is simple
+      - read/write split is speculative
+      - separation would duplicate simple behavior
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Outbox:
+      category: enterprise.integration
+      status: conditional
+      definition: Persists outbound integration messages with the state change that
+        produced them so publication can be retried safely after transaction commit.
+      problem_it_solves: State changes and external event publication can become inconsistent
+        if one succeeds and the other fails.
+      use_when:
+      - database change must reliably produce external message
+      - message publication can fail independently
+      - exactly-once external delivery is not guaranteed and retry safety is required
+      signals:
+      - publish event after save
+      - transaction plus queue/event bus
+      - lost message risk
+      - need background publisher job
+      avoid_when:
+      - no durable state change exists
+      - message is purely in-process domain event
+      - synchronous call is sufficient and failure is acceptable
+      introduced_roles:
+      - integration_event
+      - repository
+      - transaction
+      - producer
+      - processor
+      - job
+      - record
+      compatible_roles:
+      - integration_event
+      - repository
+      - producer
+      - processor
+      - job
+      - record
+      simpler_alternatives:
+      - direct_event_publish
+      - domain_event_only
+      positive_signals:
+      - publish event after save
+      - transaction plus queue/event bus
+      - lost message risk
+      - need background publisher job
+      - database change must reliably produce external message
+      - message publication can fail independently
+      - exactly-once external delivery is not guaranteed and retry safety is required
+      negative_signals:
+      - no durable state change exists
+      - message is purely in-process domain event
+      - synchronous call is sufficient and failure is acceptable
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Saga:
+      category: enterprise.workflow
+      status: restricted
+      definition: Coordinates a long-running distributed workflow with multiple local
+        transactions, compensating actions, and explicit state transitions.
+      problem_it_solves: A multi-step process spans services/resources where a single
+        ACID transaction is impossible.
+      use_when:
+      - workflow crosses service boundaries
+      - compensation is required
+      - steps are asynchronous or long-running
+      - state must survive process restarts
+      signals:
+      - orchestrated business process
+      - compensating command
+      - pending/failed/completed workflow state
+      - distributed transaction pressure
+      avoid_when:
+      - single service transaction is enough
+      - simple pipeline has no compensation
+      - workflow state is not durable
+      introduced_roles:
+      - workflow
+      - command
+      - handler
+      - domain_event
+      - integration_event
+      - policy
+      - repository
+      - state
+      compatible_roles:
+      - workflow
+      - command
+      - handler
+      - event
+      - policy
+      - repository
+      - state
+      simpler_alternatives:
+      - pipeline
+      - orchestrator
+      - transaction_script
+      positive_signals:
+      - orchestrated business process
+      - compensating command
+      - pending/failed/completed workflow state
+      - distributed transaction pressure
+      - workflow crosses service boundaries
+      - compensation is required
+      - steps are asynchronous or long-running
+      - state must survive process restarts
+      negative_signals:
+      - single service transaction is enough
+      - simple pipeline has no compensation
+      - workflow state is not durable
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Pipeline:
+      category: enterprise.workflow
+      status: active
+      definition: Composes a sequence of processing steps where each step transforms,
+        validates, or enriches data according to a stable ordered flow.
+      problem_it_solves: A repeated multi-step process is hardcoded as one large procedure
+        and needs explicit step boundaries.
+      use_when:
+      - ordered processing stages are explicit
+      - steps can be validated or tested independently
+      - flow is stable but stages may vary
+      signals:
+      - parse then normalize then validate then transform
+      - batch processors
+      - middleware-like processing
+      - large method with sequential stages
+      avoid_when:
+      - only one or two trivial steps
+      - sequence is not stable
+      - branching workflow with compensation fits Saga better
+      introduced_roles:
+      - processor
+      - handler
+      - task
+      - validator
+      - mapper
+      - parser
+      - normalizer
+      compatible_roles:
+      - processor
+      - handler
+      - task
+      - validator
+      - mapper
+      - parser
+      - normalizer
+      simpler_alternatives:
+      - single_use_case
+      - orchestrator
+      positive_signals:
+      - parse then normalize then validate then transform
+      - batch processors
+      - middleware-like processing
+      - large method with sequential stages
+      - ordered processing stages are explicit
+      - steps can be validated or tested independently
+      - flow is stable but stages may vary
+      negative_signals:
+      - only one or two trivial steps
+      - sequence is not stable
+      - branching workflow with compensation fits Saga better
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    DomainEvent:
+      category: enterprise.domain
+      status: active
+      definition: Captures a fact that occurred in the domain so side effects, policies,
+        projections, or integrations can react without coupling to the original operation.
+      problem_it_solves: Business side effects are directly coupled to the command/use
+        case that caused them.
+      use_when:
+      - domain fact has semantic meaning
+      - multiple reactions may follow one domain change
+      - reaction should be decoupled from command execution
+      signals:
+      - after X happens then Y/Z
+      - event listeners
+      - projection updates
+      - business notification after aggregate change
+      avoid_when:
+      - event is just technical logging
+      - there is only one local inline side effect
+      - event name cannot express domain fact
+      introduced_roles:
+      - domain_event
+      - publisher
+      - listener
+      compatible_roles:
+      - domain_event
+      - publisher
+      - listener
+      - policy
+      - projection
+      simpler_alternatives:
+      - direct_method_call
+      positive_signals:
+      - after X happens then Y/Z
+      - event listeners
+      - projection updates
+      - business notification after aggregate change
+      - domain fact has semantic meaning
+      - multiple reactions may follow one domain change
+      - reaction should be decoupled from command execution
+      negative_signals:
+      - event is just technical logging
+      - there is only one local inline side effect
+      - event name cannot express domain fact
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    AntiCorruptionLayer:
+      category: enterprise.integration
+      status: conditional
+      definition: Protects the internal model from an external or legacy model through
+        ports, adapters, mappers, and translation policies.
+      problem_it_solves: External concepts, naming, or data shapes would leak into
+        domain/application code and distort internal boundaries.
+      use_when:
+      - external model differs from internal model
+      - legacy API cannot be changed
+      - translation rules need explicit isolation
+      - external terminology should not leak inward
+      signals:
+      - adapter plus mapper plus policy around external system
+      - legacy DTOs in domain code
+      - translation layer needed
+      - foreign model mismatch
+      avoid_when:
+      - external interface already matches internal contract
+      - simple DTO mapping is enough
+      - internal code is already an integration adapter
+      introduced_roles:
+      - adapter
+      - mapper
+      - port
+      - client
+      - policy
+      compatible_roles:
+      - adapter
+      - mapper
+      - port
+      - client
+      - policy
+      simpler_alternatives:
+      - adapter
+      - mapper
+      positive_signals:
+      - adapter plus mapper plus policy around external system
+      - legacy DTOs in domain code
+      - translation layer needed
+      - foreign model mismatch
+      - external model differs from internal model
+      - legacy API cannot be changed
+      - translation rules need explicit isolation
+      - external terminology should not leak inward
+      negative_signals:
+      - external interface already matches internal contract
+      - simple DTO mapping is enough
+      - internal code is already an integration adapter
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Result:
+      category: enterprise.error_handling
+      status: deferred
+      definition: Represents success/failure as a value to make recoverable outcomes
+        explicit without throwing exceptions for expected business results.
+      problem_it_solves: Expected failures are hidden in exceptions or nullable returns.
+      use_when:
+      - recoverable business failure is normal
+      - callers must branch on outcome
+      - error type must be explicit and testable
+      signals:
+      - try/catch for expected outcome
+      - null means failure
+      - need typed failure information
+      avoid_when:
+      - framework exceptions are required
+      - failure is truly exceptional
+      - language/project does not support consistent result style
+      introduced_roles:
+      - result
+      - error
+      compatible_roles:
+      - result
+      - error
+      - policy
+      - validator
+      simpler_alternatives:
+      - explicit_error_return
+      - exception
+      positive_signals:
+      - try/catch for expected outcome
+      - null means failure
+      - need typed failure information
+      - recoverable business failure is normal
+      - callers must branch on outcome
+      - error type must be explicit and testable
+      negative_signals:
+      - framework exceptions are required
+      - failure is truly exceptional
+      - language/project does not support consistent result style
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    ContractVersioning:
+      category: enterprise.contract
+      status: deferred
+      definition: Maintains multiple compatible contract versions when consumers cannot
+        migrate atomically.
+      problem_it_solves: Public contract changes risk breaking consumers that depend
+        on older shapes or behavior.
+      use_when:
+      - public API/event/message contract changes
+      - multiple consumer versions coexist
+      - migration window is required
+      signals:
+      - v1/v2 DTOs
+      - consumer compatibility matrix
+      - deprecation window
+      - breaking change mitigation
+      avoid_when:
+      - no external consumers
+      - change is internal only
+      - compatibility can be preserved with additive fields
+      introduced_roles:
+      - versioned_contract
+      - mapper
+      - adapter
+      compatible_roles:
+      - dto
+      - mapper
+      - adapter
+      - contract
+      simpler_alternatives:
+      - additive_contract_change
+      - compatibility_mapper
+      positive_signals:
+      - v1/v2 DTOs
+      - consumer compatibility matrix
+      - deprecation window
+      - breaking change mitigation
+      - public API/event/message contract changes
+      - multiple consumer versions coexist
+      - migration window is required
+      negative_signals:
+      - no external consumers
+      - change is internal only
+      - compatibility can be preserved with additive fields
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    ServiceLocator:
+      category: anti_pattern
+      status: disallowed
+      definition: Centralized runtime dependency lookup that hides dependencies from
+        constructors and weakens type safety, testing, and boundary clarity.
+      problem_it_solves: Avoids explicit dependency wiring, but at the cost of hidden
+        coupling; it is disallowed by default.
+      use_when:
+      - only constrained framework integration requires lookup and no dependency injection
+        option exists
+      signals:
+      - get service by string/key at runtime
+      - global container lookup inside business code
+      - hidden dependency access
+      avoid_when:
+      - dependency injection is available
+      - dependencies can be passed explicitly
+      - code is application/domain/business logic
+      introduced_roles:
+      - provider
+      - registry
+      compatible_roles:
+      - provider
+      - registry
+      simpler_alternatives:
+      - dependency_injection
+      - constructor_injection
+      positive_signals:
+      - get service by string/key at runtime
+      - global container lookup inside business code
+      - hidden dependency access
+      - only constrained framework integration requires lookup and no dependency injection
+        option exists
+      negative_signals:
+      - dependency injection is available
+      - dependencies can be passed explicitly
+      - code is application/domain/business logic
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Singleton:
+      definition: Singleton is a creational design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.creational
+      status: restricted
+      problem_it_solves: Object creation varies enough that direct construction would
+        couple callers to concrete classes or construction branches.
+      use_when:
+      - exactly one instance is required
+      - global shared resource
+      signals: []
+      positive_signals:
+      - exactly one instance is required
+      - global shared resource
+      avoid_when:
+      - testability is critical
+      - hidden dependencies are undesirable
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id015
+      - provider
+      - config
+      compatible_roles: *id015
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - testability is critical
+      - hidden dependencies are undesirable
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Prototype:
+      definition: Prototype is a creational design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.creational
+      status: active
+      problem_it_solves: Object creation varies enough that direct construction would
+        couple callers to concrete classes or construction branches.
+      use_when:
+      - clone existing objects
+      - object creation is expensive
+      signals:
+      - copying objects frequently
+      positive_signals:
+      - copying objects frequently
+      - clone existing objects
+      - object creation is expensive
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id016
+      - factory
+      - builder
+      compatible_roles: *id016
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Bridge:
+      definition: Bridge is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: restricted
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - separate abstraction from implementation
+      - avoid class explosion
+      signals:
+      - multiple dimensions of variation
+      positive_signals:
+      - multiple dimensions of variation
+      - separate abstraction from implementation
+      - avoid class explosion
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id017
+      - interface
+      - adapter
+      - strategy
+      compatible_roles: *id017
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Composite:
+      definition: Composite is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: active
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - tree structure
+      - treat individual and group uniformly
+      signals:
+      - recursive composition
+      positive_signals:
+      - recursive composition
+      - tree structure
+      - treat individual and group uniformly
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id018
+      - interface
+      - entity
+      - value_object
+      compatible_roles: *id018
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Flyweight:
+      definition: Flyweight is a structural design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.structural
+      status: restricted
+      problem_it_solves: Object/class composition, wrapping, or interface shape creates
+        structural coupling that needs an explicit abstraction.
+      use_when:
+      - large number of similar objects
+      - memory optimization needed
+      signals:
+      - shared intrinsic state
+      positive_signals:
+      - shared intrinsic state
+      - large number of similar objects
+      - memory optimization needed
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id019
+      - factory
+      - registry
+      - value_object
+      compatible_roles: *id019
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Iterator:
+      definition: Iterator is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - traverse collection without exposing structure
+      signals:
+      - custom traversal logic
+      positive_signals:
+      - custom traversal logic
+      - traverse collection without exposing structure
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id020
+      - processor
+      - interface
+      compatible_roles: *id020
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Memento:
+      definition: Memento is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: active
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - save/restore object state
+      signals:
+      - undo history
+      positive_signals:
+      - undo history
+      - save/restore object state
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id021
+      - value_object
+      - record
+      - repository
+      compatible_roles: *id021
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Visitor:
+      definition: Visitor is a behavioral design pattern used only when its concrete
+        problem shape is present and simpler role decomposition is insufficient.
+      category: classic_gof.behavioral
+      status: restricted
+      problem_it_solves: Behavior, workflow, or communication varies enough that responsibilities
+        should be decoupled explicitly.
+      use_when:
+      - add operations without modifying classes
+      signals:
+      - stable structure, changing behavior
+      positive_signals:
+      - stable structure, changing behavior
+      - add operations without modifying classes
+      avoid_when:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      reject_when:
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      introduced_roles: &id022
+      - interface
+      compatible_roles: *id022
+      simpler_alternatives:
+      - NoPattern
+      - role_decomposition
+      required_evidence:
+      - pattern_pressure_report
+      - final_role_assignment
+      - rejected_simpler_alternative
+      validation_checks:
+      - activation signal present
+      - NoPattern considered
+      - introduced roles compatible with role taxonomy
+      - layer and dependency rules preserved
+      fail_conditions:
+      - selected_without_pattern_pressure
+      - selected_without_role_compatibility
+      - selected_when_simpler_design_sufficient
+      examples: []
+      non_examples:
+      - single implementation with no variation
+      - abstraction added before role decomposition
+      negative_signals:
+      - pattern is being introduced only for style
+      - a direct role-based design is simpler and sufficient
+      - no activation signal is present
+      - variation is speculative
+      - introduced abstraction would not remove duplication or coupling
+      - role boundaries are unclear
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    DependencyInjection:
+      category: enterprise.structural
+      status: active
+      definition: Supplies dependencies from the outside through constructors/providers/modules
+        so objects do not construct their collaborators directly.
+      problem_it_solves: Concrete construction inside business logic couples classes
+        to implementations and makes testing harder.
+      use_when:
+      - dependency varies by environment
+      - object needs collaborators
+      - testability requires substitution
+      - framework container manages providers
+      signals:
+      - new concrete dependency inside service
+      - manual construction of client/repository
+      - mocking difficult because dependency hidden
+      avoid_when:
+      - value object or pure function needs no collaborators
+      - construction is local immutable data
+      introduced_roles:
+      - provider
+      - interface
+      - port
+      compatible_roles:
+      - provider
+      - interface
+      - port
+      - service
+      - use_case
+      simpler_alternatives:
+      - direct_constructor_for_value_object
+      positive_signals:
+      - new concrete dependency inside service
+      - manual construction of client/repository
+      - mocking difficult because dependency hidden
+      - dependency varies by environment
+      - object needs collaborators
+      - testability requires substitution
+      - framework container manages providers
+      negative_signals:
+      - value object or pure function needs no collaborators
+      - construction is local immutable data
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    PortsAndAdapters:
+      category: enterprise.architectural
+      status: active
+      definition: Separates application/domain ports from external adapters so business
+        logic depends on abstractions rather than infrastructure details.
+      problem_it_solves: External systems, frameworks, and persistence leak into application/domain
+        logic.
+      use_when:
+      - external dependency boundary exists
+      - domain/application must remain independent of infrastructure
+      - multiple adapters may implement same capability
+      signals:
+      - client/repository injected through interface/port
+      - adapter wrapping external API
+      - framework-specific code at boundary
+      avoid_when:
+      - all code is infrastructure-only
+      - abstraction would wrap a single trivial local call without boundary benefit
+      introduced_roles:
+      - port
+      - adapter
+      - client
+      - mapper
+      compatible_roles:
+      - port
+      - adapter
+      - client
+      - mapper
+      simpler_alternatives:
+      - adapter
+      - dependency_injection
+      positive_signals:
+      - client/repository injected through interface/port
+      - adapter wrapping external API
+      - framework-specific code at boundary
+      - external dependency boundary exists
+      - domain/application must remain independent of infrastructure
+      - multiple adapters may implement same capability
+      negative_signals:
+      - all code is infrastructure-only
+      - abstraction would wrap a single trivial local call without boundary benefit
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    DataMapper:
+      category: enterprise.persistence
+      status: active
+      definition: Maps between persistence/external records and domain/application
+        models while keeping storage shape separate from business shape.
+      problem_it_solves: Database or transport schemas leak into domain/application
+        objects.
+      use_when:
+      - storage record differs from domain model
+      - DTO/entity mapping is repeated
+      - persistence metadata should not leak into domain
+      signals:
+      - toDomain/fromDomain methods
+      - schema model differs from entity
+      - manual mapping scattered in services
+      avoid_when:
+      - same simple shape is valid across layers
+      - mapping would only copy identical fields without isolation value
+      introduced_roles:
+      - mapper
+      - record
+      - model
+      - entity
+      - value_object
+      compatible_roles:
+      - mapper
+      - record
+      - model
+      - entity
+      - value_object
+      simpler_alternatives:
+      - inline_mapping
+      - dto_transformer
+      positive_signals:
+      - toDomain/fromDomain methods
+      - schema model differs from entity
+      - manual mapping scattered in services
+      - storage record differs from domain model
+      - DTO/entity mapping is repeated
+      - persistence metadata should not leak into domain
+      negative_signals:
+      - same simple shape is valid across layers
+      - mapping would only copy identical fields without isolation value
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Projection:
+      category: enterprise.read_model
+      status: active
+      definition: Transforms source events or state changes into query-optimized read
+        models.
+      problem_it_solves: Read needs require derived data that should not pollute write-side
+        behavior.
+      use_when:
+      - read model is derived
+      - events update query view
+      - query shape differs from source model
+      signals:
+      - projector
+      - event-to-view update
+      - denormalized read model
+      avoid_when:
+      - query can read source model directly
+      - derived view is unnecessary
+      introduced_roles:
+      - projection
+      - read_model
+      - domain_event
+      - integration_event
+      compatible_roles:
+      - projection
+      - read_model
+      - event
+      - handler
+      simpler_alternatives:
+      - query_handler
+      - repository_query
+      positive_signals:
+      - projector
+      - event-to-view update
+      - denormalized read model
+      - read model is derived
+      - events update query view
+      - query shape differs from source model
+      negative_signals:
+      - query can read source model directly
+      - derived view is unnecessary
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    ReadModel:
+      category: enterprise.read_model
+      status: active
+      definition: Represents query-optimized data shape that is separate from write/domain
+        models.
+      problem_it_solves: Consumers need a stable read shape that differs from internal/domain
+        state.
+      use_when:
+      - query DTO/model has distinct shape
+      - read performance requires denormalization
+      - consumer read contract must be isolated
+      signals:
+      - read_model file/class
+      - projection output
+      - query-only model
+      avoid_when:
+      - same model can serve read and write without tension
+      - read model would duplicate trivial DTO
+      introduced_roles:
+      - read_model
+      - mapper
+      compatible_roles:
+      - read_model
+      - mapper
+      - projection
+      - query
+      simpler_alternatives:
+      - dto
+      - query_response
+      positive_signals:
+      - read_model file/class
+      - projection output
+      - query-only model
+      - query DTO/model has distinct shape
+      - read performance requires denormalization
+      - consumer read contract must be isolated
+      negative_signals:
+      - same model can serve read and write without tension
+      - read model would duplicate trivial DTO
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    EventSourcing:
+      category: enterprise.persistence
+      status: restricted
+      definition: Stores state changes as an ordered event stream and reconstructs
+        current state from those events.
+      problem_it_solves: The full history of state changes is the source of truth
+        and must support replay/audit/projections.
+      use_when:
+      - event history is required as source of truth
+      - replay/projection is needed
+      - auditability of every state transition is core requirement
+      signals:
+      - event store
+      - aggregate replay
+      - append-only domain events
+      - snapshots/projections
+      avoid_when:
+      - CRUD persistence is sufficient
+      - audit history can be stored separately
+      - team/system lacks event-sourcing operational support
+      introduced_roles:
+      - domain_event
+      - repository
+      - projection
+      - read_model
+      - processor
+      - integration_event
+      compatible_roles:
+      - domain_event
+      - repository
+      - projection
+      - read_model
+      - processor
+      simpler_alternatives:
+      - audit_log
+      - domain_events_with_state_storage
+      positive_signals:
+      - event store
+      - aggregate replay
+      - append-only domain events
+      - snapshots/projections
+      - event history is required as source of truth
+      - replay/projection is needed
+      - auditability of every state transition is core requirement
+      negative_signals:
+      - CRUD persistence is sufficient
+      - audit history can be stored separately
+      - team/system lacks event-sourcing operational support
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    Inbox:
+      category: enterprise.integration
+      status: conditional
+      definition: Records consumed inbound messages to provide idempotent handling,
+        deduplication, and retry safety.
+      problem_it_solves: External message delivery can repeat or be retried, causing
+        duplicate side effects.
+      use_when:
+      - consumer receives at-least-once messages
+      - duplicate processing must be prevented
+      - message id or idempotency key can be persisted
+      signals:
+      - consumer handler with side effects
+      - duplicate event risk
+      - processed_messages table/collection needed
+      avoid_when:
+      - source guarantees single delivery and side effects are naturally idempotent
+      - message has no persistent side effects
+      introduced_roles:
+      - consumer
+      - repository
+      - record
+      - handler
+      - guard
+      compatible_roles:
+      - consumer
+      - repository
+      - record
+      - handler
+      - guard
+      simpler_alternatives:
+      - idempotent_handler_guard
+      positive_signals:
+      - consumer handler with side effects
+      - duplicate event risk
+      - processed_messages table/collection needed
+      - consumer receives at-least-once messages
+      - duplicate processing must be prevented
+      - message id or idempotency key can be persisted
+      negative_signals:
+      - source guarantees single delivery and side effects are naturally idempotent
+      - message has no persistent side effects
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    IdempotencyKey:
+      category: enterprise.integration
+      status: active
+      definition: Uses a stable key to detect duplicate commands/requests/messages
+        and return or preserve a single logical result.
+      problem_it_solves: Retries or duplicate requests can create duplicate side effects.
+      use_when:
+      - external caller may retry
+      - request has side effects
+      - deduplication key can be stored and checked
+      signals:
+      - idempotency key header
+      - duplicate request handling
+      - processed request record
+      avoid_when:
+      - operation is naturally idempotent
+      - no side effects exist
+      - duplicates are acceptable
+      introduced_roles:
+      - guard
+      - repository
+      - record
+      - policy
+      - error
+      compatible_roles:
+      - guard
+      - repository
+      - record
+      - policy
+      - error
+      simpler_alternatives:
+      - natural_idempotency_check
+      positive_signals:
+      - idempotency key header
+      - duplicate request handling
+      - processed request record
+      - external caller may retry
+      - request has side effects
+      - deduplication key can be stored and checked
+      negative_signals:
+      - operation is naturally idempotent
+      - no side effects exist
+      - duplicates are acceptable
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    RetryWithBackoff:
+      category: enterprise.resilience
+      status: restricted
+      definition: Retries transient failures with increasing delay and bounded attempts.
+      problem_it_solves: Transient external failures should be retried without overwhelming
+        dependencies or hiding permanent failures.
+      use_when:
+      - failure is likely transient
+      - operation is safe to retry
+      - max attempts and delay policy are explicit
+      signals:
+      - retry loop
+      - exponential backoff
+      - transient network/API failure handling
+      avoid_when:
+      - operation is not idempotent
+      - failure is validation/business error
+      - unbounded retry would hide failure
+      introduced_roles:
+      - policy
+      - config
+      - job
+      - processor
+      - adapter
+      compatible_roles:
+      - policy
+      - config
+      - job
+      - processor
+      - adapter
+      simpler_alternatives:
+      - single_attempt_with_error
+      positive_signals:
+      - retry loop
+      - exponential backoff
+      - transient network/API failure handling
+      - failure is likely transient
+      - operation is safe to retry
+      - max attempts and delay policy are explicit
+      negative_signals:
+      - operation is not idempotent
+      - failure is validation/business error
+      - unbounded retry would hide failure
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+    CircuitBreaker:
+      category: enterprise.resilience
+      status: restricted
+      definition: Stops calls to an unhealthy dependency after repeated failures and
+        allows controlled recovery probes.
+      problem_it_solves: Repeated dependency failures cascade and consume resources.
+      use_when:
+      - external dependency fails repeatedly
+      - failure threshold and recovery policy are explicit
+      - fallback or failure response is defined
+      signals:
+      - open/half-open/closed states
+      - dependency health threshold
+      - fallback path
+      avoid_when:
+      - local validation failure
+      - dependency failure does not cascade
+      - simple timeout is enough
+      introduced_roles:
+      - adapter
+      - client
+      - policy
+      - config
+      - state
+      compatible_roles:
+      - adapter
+      - client
+      - policy
+      - config
+      - state
+      simpler_alternatives:
+      - timeout
+      - retry_with_backoff
+      positive_signals:
+      - open/half-open/closed states
+      - dependency health threshold
+      - fallback path
+      - external dependency fails repeatedly
+      - failure threshold and recovery policy are explicit
+      - fallback or failure response is defined
+      negative_signals:
+      - local validation failure
+      - dependency failure does not cascade
+      - simple timeout is enough
+      reject_when:
+      - no activation signal is present
+      - simpler alternative is enough
+      - adds more complexity than it removes
+      required_evidence:
+      - pattern_pressure_report
+      - rejected_simpler_alternative
+      - role_pattern_compatibility_check
+      validation_checks:
+      - activation signal present
+      - introduced roles compatible
+      - layer/dependency rules preserved
+      fail_conditions:
+      - selected_without_evidence
+      - selected_when_simpler_design_sufficient
+      must:
+      - preserve role boundaries
+      - reduce complexity compared with no-pattern design
+      - be justified by evidence
+      forbidden:
+      - using pattern by default
+      - using pattern to compensate for unclear roles
+      - creating extra abstraction without pressure
+validation:
+  required_checks:
+  - every_pattern_has_definition
+  - every_pattern_has_use_when
+  - every_pattern_has_reject_when
+  - every_pattern_lists_introduced_roles
+  - disallowed_patterns_have_reason
+  fail_conditions:
+  - pattern_missing_definition
+  - pattern_missing_activation_rules
+  - pattern_selected_without_required_evidence
+  - disallowed_pattern_selected_without_exception

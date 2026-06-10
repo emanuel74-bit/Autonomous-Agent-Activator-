@@ -1,0 +1,528 @@
+version: '1.0'
+file:
+  name: conventions.role-pattern-compatibility.yaml
+  path: patterns/conventions.role-pattern-compatibility.yaml
+  role: role_pattern_compatibility_contract
+  executability: validator
+purpose: Ensure selected patterns only introduce roles compatible with the role taxonomy, final role assignments, dependency
+  direction, and layer boundaries.
+ownership:
+  owns:
+  - role_pattern_compatibility_policy
+  - pattern_introduced_roles_matrix
+  - role_pattern_rejection_matrix
+  - pattern_simpler_alternative_matrix
+  - pattern_role_disambiguation
+  - compatibility_validation_rules
+  does_not_own:
+  - role_taxonomy
+  - pattern_catalog
+  - pattern_activation_gates
+  - final_structure
+activation:
+  mode: always
+  activates_when: []
+  skips_when: []
+inputs:
+  required: []
+  optional: []
+outputs:
+  produces:
+  - role_pattern_compatibility_report
+  - compatible_patterns
+  - introduced_roles
+dependencies:
+  required_files:
+  - roles/conventions.role-taxonomy.yaml
+  - patterns/conventions.pattern-catalog.yaml
+  - patterns/conventions.pattern-selection.yaml
+  - patterns/conventions.pattern-restrictions.yaml
+  optional_files: []
+sections:
+  role_pattern_compatibility_policy:
+    default: NoPattern
+    principles:
+    - Roles do not automatically imply patterns.
+    - Patterns may introduce roles only through compatibility rules.
+    - Patterns must preserve layer and dependency rules.
+    - Introduced roles must have valid placement and ownership after pattern selection.
+  pattern_introduced_roles_matrix:
+    Strategy:
+      may_introduce:
+      - strategy
+      - selector
+      - interface
+      - registry
+      status: active
+    FactoryMethod:
+      may_introduce:
+      - factory
+      - interface
+      status: active
+    AbstractFactory:
+      may_introduce:
+      - factory
+      - interface
+      - provider
+      status: active
+    Builder:
+      may_introduce:
+      - builder
+      status: active
+    Adapter:
+      may_introduce:
+      - adapter
+      - port
+      - client
+      - mapper
+      status: active
+    Facade:
+      may_introduce:
+      - service
+      - adapter
+      - orchestrator
+      status: active
+    Proxy:
+      may_introduce:
+      - adapter
+      - guard
+      - service
+      - provider
+      status: active
+    Decorator:
+      may_introduce:
+      - interface
+      - adapter
+      - service
+      status: active
+    Command:
+      may_introduce:
+      - command
+      - handler
+      - result
+      status: active
+    ChainOfResponsibility:
+      may_introduce:
+      - handler
+      - registry
+      - processor
+      status: active
+    Observer:
+      may_introduce:
+      - domain_event
+      - integration_event
+      - publisher
+      - listener
+      - subscriber
+      status: active
+    Mediator:
+      may_introduce:
+      - orchestrator
+      - handler
+      - publisher
+      - listener
+      status: active
+    TemplateMethod:
+      may_introduce:
+      - service
+      - strategy
+      status: restricted
+    State:
+      may_introduce:
+      - state
+      - strategy
+      - entity
+      - invariant
+      status: active
+    Specification:
+      may_introduce:
+      - specification
+      status: active
+    Policy:
+      may_introduce:
+      - policy
+      status: active
+    Repository:
+      may_introduce:
+      - repository
+      - mapper
+      status: active
+    UnitOfWork:
+      may_introduce:
+      - unit_of_work
+      - repository
+      - transaction
+      status: active
+    CQRS:
+      may_introduce:
+      - command
+      - query
+      - handler
+      - read_model
+      - projection
+      status: conditional
+    Outbox:
+      may_introduce:
+      - integration_event
+      - repository
+      - transaction
+      - producer
+      - processor
+      - job
+      - record
+      status: conditional
+    Saga:
+      may_introduce:
+      - workflow
+      - command
+      - handler
+      - domain_event
+      - integration_event
+      - policy
+      - repository
+      - state
+      status: restricted
+    Pipeline:
+      may_introduce:
+      - processor
+      - handler
+      - task
+      - validator
+      - mapper
+      - parser
+      - normalizer
+      status: active
+    DomainEvent:
+      may_introduce:
+      - domain_event
+      - publisher
+      - listener
+      status: active
+    AntiCorruptionLayer:
+      may_introduce:
+      - adapter
+      - mapper
+      - port
+      - client
+      - policy
+      status: conditional
+    Result:
+      may_introduce:
+      - result
+      - error
+      status: deferred
+    ContractVersioning:
+      may_introduce:
+      - versioned_contract
+      - mapper
+      - adapter
+      status: deferred
+    ServiceLocator:
+      may_introduce:
+      - provider
+      - registry
+      status: disallowed
+    Singleton:
+      may_introduce:
+      - provider
+      - config
+      status: restricted
+    Prototype:
+      may_introduce:
+      - factory
+      - builder
+      status: active
+    Bridge:
+      may_introduce:
+      - interface
+      - adapter
+      - strategy
+      status: restricted
+    Composite:
+      may_introduce:
+      - interface
+      - entity
+      - value_object
+      status: active
+    Flyweight:
+      may_introduce:
+      - factory
+      - registry
+      - value_object
+      status: restricted
+    Iterator:
+      may_introduce:
+      - processor
+      - interface
+      status: active
+    Memento:
+      may_introduce:
+      - value_object
+      - record
+      - repository
+      status: active
+    Visitor:
+      may_introduce:
+      - interface
+      status: restricted
+    DependencyInjection:
+      may_introduce:
+      - provider
+      - interface
+      - port
+      status: active
+    PortsAndAdapters:
+      may_introduce:
+      - port
+      - adapter
+      - client
+      - mapper
+      status: active
+    DataMapper:
+      may_introduce:
+      - mapper
+      - record
+      - model
+      - entity
+      - value_object
+      status: active
+    Projection:
+      may_introduce:
+      - projection
+      - read_model
+      - domain_event
+      - integration_event
+      status: active
+    ReadModel:
+      may_introduce:
+      - read_model
+      - mapper
+      status: active
+    EventSourcing:
+      may_introduce:
+      - domain_event
+      - repository
+      - projection
+      - read_model
+      - processor
+      - integration_event
+      status: restricted
+    Inbox:
+      may_introduce:
+      - consumer
+      - repository
+      - record
+      - handler
+      - guard
+      status: conditional
+    IdempotencyKey:
+      may_introduce:
+      - guard
+      - repository
+      - record
+      - policy
+      - error
+      status: active
+    RetryWithBackoff:
+      may_introduce:
+      - policy
+      - config
+      - job
+      - processor
+      - adapter
+      status: restricted
+    CircuitBreaker:
+      may_introduce:
+      - adapter
+      - client
+      - policy
+      - config
+      - state
+      status: restricted
+  role_pattern_rejection_matrix:
+    service:
+    - pattern turns service into god facade
+    - service begins owning persistence details
+    - service becomes strategy registry without explicit variation
+    repository:
+    - pattern introduces business policy into repository
+    - repository becomes integration workflow coordinator
+    strategy:
+    - only one implementation exists
+    - strategy selection is speculative
+    - strategy owns persistence or transport
+    factory:
+    - simple constructor is enough
+    - factory hides dependency lookup
+    - factory performs business workflow
+    adapter:
+    - adapter contains domain rules
+    - adapter directly controls application workflow
+    orchestrator:
+    - orchestrator owns core business invariants
+    - orchestrator is used as facade for unrelated responsibilities
+    handler:
+    - handler performs unrelated validation/mapping/persistence without delegated roles
+  pattern_simpler_alternative_matrix:
+    NoPattern: []
+    Strategy:
+    - NoPattern
+    - role_decomposition
+    FactoryMethod:
+    - NoPattern
+    - role_decomposition
+    AbstractFactory:
+    - NoPattern
+    - role_decomposition
+    Builder:
+    - NoPattern
+    - role_decomposition
+    Adapter:
+    - NoPattern
+    - role_decomposition
+    Facade:
+    - NoPattern
+    - role_decomposition
+    Proxy:
+    - NoPattern
+    - role_decomposition
+    Decorator:
+    - NoPattern
+    - role_decomposition
+    Command:
+    - NoPattern
+    - role_decomposition
+    ChainOfResponsibility:
+    - NoPattern
+    - role_decomposition
+    Observer:
+    - NoPattern
+    - role_decomposition
+    Mediator:
+    - NoPattern
+    - role_decomposition
+    TemplateMethod:
+    - NoPattern
+    - role_decomposition
+    State:
+    - NoPattern
+    - role_decomposition
+    Specification:
+    - inline_condition
+    - policy
+    - validator
+    Policy:
+    - inline_condition
+    - validator
+    Repository:
+    - direct_adapter_for_external_read
+    - query_object
+    UnitOfWork:
+    - single_repository_operation
+    CQRS:
+    - separate_query_service
+    - repository_query_method
+    Outbox:
+    - direct_event_publish
+    - domain_event_only
+    Saga:
+    - pipeline
+    - orchestrator
+    - transaction_script
+    Pipeline:
+    - single_use_case
+    - orchestrator
+    DomainEvent:
+    - direct_method_call
+    AntiCorruptionLayer:
+    - adapter
+    - mapper
+    Result:
+    - explicit_error_return
+    - exception
+    ContractVersioning:
+    - additive_contract_change
+    - compatibility_mapper
+    ServiceLocator:
+    - dependency_injection
+    - constructor_injection
+    Singleton:
+    - NoPattern
+    - role_decomposition
+    Prototype:
+    - NoPattern
+    - role_decomposition
+    Bridge:
+    - NoPattern
+    - role_decomposition
+    Composite:
+    - NoPattern
+    - role_decomposition
+    Flyweight:
+    - NoPattern
+    - role_decomposition
+    Iterator:
+    - NoPattern
+    - role_decomposition
+    Memento:
+    - NoPattern
+    - role_decomposition
+    Visitor:
+    - NoPattern
+    - role_decomposition
+    DependencyInjection:
+    - direct_constructor_for_value_object
+    PortsAndAdapters:
+    - adapter
+    - dependency_injection
+    DataMapper:
+    - inline_mapping
+    - dto_transformer
+    Projection:
+    - query_handler
+    - repository_query
+    ReadModel:
+    - dto
+    - query_response
+    EventSourcing:
+    - audit_log
+    - domain_events_with_state_storage
+    Inbox:
+    - idempotent_handler_guard
+    IdempotencyKey:
+    - natural_idempotency_check
+    RetryWithBackoff:
+    - single_attempt_with_error
+    CircuitBreaker:
+    - timeout
+    - retry_with_backoff
+  pattern_role_disambiguation:
+    Adapter_vs_DataMapper: Use DataMapper when only data shape changes; use Adapter when interface/protocol behavior differs.
+    Strategy_vs_Policy: Use Strategy for interchangeable algorithms; use Policy for named business decision rule.
+    Facade_vs_Service: Use service for application orchestration; use Facade only to simplify a complex subsystem boundary
+      without owning business rules.
+    Pipeline_vs_ChainOfResponsibility: Use Pipeline for ordered transformation stages; use ChainOfResponsibility when handlers
+      may choose to handle/pass a request.
+    DomainEvent_vs_Observer: Use DomainEvent for domain facts; Observer is broader publish/subscribe behavior and must not
+      replace domain vocabulary.
+  compatibility_validation_rules:
+  - rule_id: ROLE-PATTERN-001
+    rule: Every introduced role must exist in role taxonomy or be explicitly mapped to a known role.
+    fail_condition: pattern_introduces_unknown_role
+  - rule_id: ROLE-PATTERN-002
+    rule: Pattern must not introduce roles that violate dependency direction or layer ownership.
+    fail_condition: pattern_introduces_forbidden_dependency
+  - rule_id: ROLE-PATTERN-003
+    rule: Pattern selection must record a simpler alternative and why it was rejected.
+    fail_condition: pattern_missing_simpler_alternative_review
+validation:
+  required_checks:
+  - introduced_roles_exist
+  - introduced_roles_compatible
+  - simpler_alternatives_considered
+  - role_pattern_rejection_matrix_applied
+  fail_conditions:
+  - pattern_introduces_unknown_role
+  - pattern_introduces_forbidden_dependency
+  - pattern_selected_without_role_compatibility
+  - pattern_missing_simpler_alternative_review

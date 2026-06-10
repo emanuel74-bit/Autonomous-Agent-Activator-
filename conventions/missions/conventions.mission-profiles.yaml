@@ -1,0 +1,824 @@
+version: '1.0'
+file:
+  name: conventions.mission-profiles.yaml
+  path: missions/conventions.mission-profiles.yaml
+  role: mission_profile_registry
+  executability: registry
+purpose: Define canonical mission profiles that configure global phases, reports, strictness, edit scope, skips, and escalation
+  triggers without redefining phase contracts.
+ownership:
+  owns:
+  - mission_profile_registry
+  - mission_profile_records
+  - profile_required_reports
+  - profile_edit_scopes
+  - profile_phase_overrides
+  does_not_own:
+  - mission_profile_selection
+  - phase_taxonomy
+  - phase_contracts
+  - report_artifact_schema
+  - agent_permissions
+  - gate_logic
+activation:
+  mode: reference_only
+  activates_when:
+  - mission_profiles_loaded
+  skips_when: []
+inputs:
+  required:
+  - mission_profile_taxonomy
+  - phase_taxonomy
+  - report_registry
+  optional: []
+outputs:
+  produces:
+  - mission_profile_registry
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - missions/conventions.mission-profile-taxonomy.yaml
+  - phases/conventions.phase-taxonomy.yaml
+  - reports/conventions.report-registry.yaml
+  optional_files:
+  - gates/conventions.gate-taxonomy.yaml
+  - triggers/conventions.trigger-taxonomy.yaml
+sections:
+  mission_profiles:
+    small_feature:
+      mission_profile_id: small_feature
+      purpose: Add a contained feature with limited impact.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - behavior_contract
+      - codebase_reconnaissance
+      - risk_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id001
+      - local_alignment
+      - boundary_contract_classification
+      - dependency_classification
+      - refactor_strategy_selection
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - failure_classification
+      - feedback_repair
+      - trigger_review
+      - phase_accounting
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      gate_strictness: standard
+      allowed_code_edit_scope:
+      - feature_module_scope
+      - related_tests_scope
+      - explicitly_approved_supporting_files
+      skip_policy:
+        allowed_skips: *id001
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    medium_feature:
+      mission_profile_id: medium_feature
+      purpose: Add or modify a feature touching existing modules or multiple artifacts.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - phase_accounting
+      - local_alignment
+      - boundary_contract_classification
+      - dependency_classification
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - behavior_contract
+      - codebase_reconnaissance
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - trigger_review
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id002
+      - refactor_strategy_selection
+      - failure_classification
+      - feedback_repair
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      gate_strictness: strict
+      allowed_code_edit_scope:
+      - affected_modules_after_impact_analysis
+      - related_tests_scope
+      - explicitly_approved_supporting_files
+      skip_policy:
+        allowed_skips: *id002
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    bugfix:
+      mission_profile_id: bugfix
+      purpose: Fix incorrect behavior with regression protection.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - behavior_contract
+      - codebase_reconnaissance
+      - risk_classification
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - failure_classification
+      - feedback_repair
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id003
+      - local_alignment
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - refactor_strategy_selection
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - trigger_review
+      - phase_accounting
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      - regression-test-plan
+      gate_strictness: strict_on_regression
+      allowed_code_edit_scope:
+      - bugfix_target_scope
+      - regression_tests_scope
+      - minimal_supporting_change_scope
+      skip_policy:
+        allowed_skips: *id003
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    large_refactor:
+      mission_profile_id: large_refactor
+      purpose: Restructure existing code while preserving behavior and controlling impact.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - phase_accounting
+      - behavior_contract
+      - codebase_reconnaissance
+      - local_alignment
+      - risk_classification
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - refactor_strategy_selection
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - failure_classification
+      - feedback_repair
+      - post_implementation_validation
+      - trigger_review
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: []
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      - characterization-test-plan
+      - behavior-preservation-requirements
+      gate_strictness: strict_on_no_behavior_change
+      allowed_code_edit_scope:
+      - affected_modules_after_impact_analysis
+      - affected_tests_after_test_derivation
+      - explicitly_approved_migration_or_adapter_files
+      skip_policy:
+        allowed_skips: []
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    cleanup_only:
+      mission_profile_id: cleanup_only
+      purpose: Cleanup without behavior change.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - behavior_contract
+      - codebase_reconnaissance
+      - local_alignment
+      - risk_classification
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id004
+      - dependency_classification
+      - boundary_contract_classification
+      - refactor_strategy_selection
+      - final_role_assignment
+      - structure_rendering
+      - failure_classification
+      - feedback_repair
+      - trigger_review
+      - phase_accounting
+      forbidden_phases:
+      - pattern_pressure_detection
+      - pattern_selection
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      - characterization-test-plan
+      - behavior-preservation-requirements
+      gate_strictness: strict_on_no_behavior_change
+      allowed_code_edit_scope:
+      - cleanup_target_scope
+      - references_required_by_cleanup
+      - tests_only_when_reference_updates_required
+      skip_policy:
+        allowed_skips: *id004
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    api_contract_change:
+      mission_profile_id: api_contract_change
+      purpose: Change public APIs, events, DTOs, exports, schemas, or public types.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - phase_accounting
+      - behavior_contract
+      - codebase_reconnaissance
+      - risk_classification
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - trigger_review
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id005
+      - local_alignment
+      - refactor_strategy_selection
+      - failure_classification
+      - feedback_repair
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      - compatibility-decision
+      - consumer-impact
+      gate_strictness: strict_on_compatibility
+      allowed_code_edit_scope:
+      - contract_surface_scope
+      - contract_consumer_update_scope
+      - contract_tests_scope
+      - explicit_adapter_or_mapper_scope
+      skip_policy:
+        allowed_skips: *id005
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    integration_change:
+      mission_profile_id: integration_change
+      purpose: Change external integrations, clients, queues, events, webhooks, or cross-service flows.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - phase_accounting
+      - behavior_contract
+      - codebase_reconnaissance
+      - local_alignment
+      - risk_classification
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - failure_classification
+      - feedback_repair
+      - trigger_review
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id006
+      - refactor_strategy_selection
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      gate_strictness: strict_on_boundary_and_failure_modes
+      allowed_code_edit_scope:
+      - integration_boundary_scope
+      - client_adapter_gateway_scope
+      - message_contract_scope
+      - integration_tests_scope
+      skip_policy:
+        allowed_skips: *id006
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    persistence_change:
+      mission_profile_id: persistence_change
+      purpose: Change persistence behavior, repositories, migrations, models, projections, or data consistency.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - phase_accounting
+      - behavior_contract
+      - codebase_reconnaissance
+      - risk_classification
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - failure_classification
+      - feedback_repair
+      - trigger_review
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id007
+      - local_alignment
+      - refactor_strategy_selection
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      gate_strictness: strict_on_data_safety
+      allowed_code_edit_scope:
+      - repository_scope
+      - migration_scope
+      - persistence_model_scope
+      - data_access_tests_scope
+      - explicit_backfill_or_projection_scope
+      skip_policy:
+        allowed_skips: *id007
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    test_only:
+      mission_profile_id: test_only
+      purpose: Add or improve tests without production behavior changes.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - behavior_contract
+      - codebase_reconnaissance
+      - test_derivation
+      - implementation
+      - post_implementation_validation
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id008
+      - risk_classification
+      - failure_classification
+      - feedback_repair
+      - trigger_review
+      - phase_accounting
+      forbidden_phases:
+      - architecture_decomposition
+      - draft_role_pass
+      - pattern_pressure_detection
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - refactor_strategy_selection
+      - call_site_impact_analysis
+      - change_impact_analysis
+      - final_role_assignment
+      - pattern_selection
+      - structure_rendering
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      gate_strictness: strict_on_no_production_change
+      allowed_code_edit_scope:
+      - tests_only
+      skip_policy:
+        allowed_skips: *id008
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+    convention_system_edit:
+      mission_profile_id: convention_system_edit
+      purpose: Modify the convention system while preserving schema, authority boundaries, and executability.
+      required_phases:
+      - mission_profile_selection
+      - mission_initialization
+      - active_context_manifest
+      - phase_accounting
+      - behavior_contract
+      - codebase_reconnaissance
+      - risk_classification
+      - boundary_contract_classification
+      - dependency_classification
+      - architecture_decomposition
+      - draft_role_pass
+      - artifact_reuse_analysis
+      - artifact_action_resolution
+      - change_impact_analysis
+      - final_role_assignment
+      - structure_rendering
+      - test_derivation
+      - implementation_sequence
+      - checkpoint_validation_plan
+      - pre_implementation_gate
+      - implementation
+      - post_implementation_validation
+      - trigger_review
+      - report_artifact_validation
+      - final_validation
+      conditional_phases: &id009
+      - local_alignment
+      - pattern_pressure_detection
+      - pattern_selection
+      - refactor_strategy_selection
+      - call_site_impact_analysis
+      - failure_classification
+      - feedback_repair
+      forbidden_phases: []
+      required_reports:
+      - mission-profile
+      - report-registry
+      - active-context-manifest
+      - behavior-contract
+      - codebase-reconnaissance
+      - risk-classification
+      - architecture-blueprint
+      - artifact-candidates
+      - artifact-actions
+      - test-plan
+      - implementation-sequence
+      - checkpoint-validation-plan
+      - pre-implementation-gate
+      - changed-file-manifest
+      - implementation-result
+      - post-implementation-validation
+      - report-artifact-validation
+      - validation-summary
+      gate_strictness: strict_on_convention_integrity
+      allowed_code_edit_scope:
+      - conventions_yaml_scope
+      - validator_schema_scope
+      - index_and_contract_reference_scope
+      skip_policy:
+        allowed_skips: *id009
+        skip_requires:
+        - skip_reason
+        - evidence
+        - downstream_risk_review
+      escalation_triggers:
+      - required_report_missing
+      - report_schema_invalid
+      - high_risk_detected
+      - implementation_failure_detected
+      - phase_revision_required
+      phase_overrides: {}
+  profile_override_policy:
+    absolute_rules:
+    - id: MISSION-PROFILE-OVERRIDE-ABS-001
+      rule: Mission profile overrides may tighten phase requirements but must not weaken phase contracts.
+      fail_condition: mission_profile_override_weakens_phase_contract
+    - id: MISSION-PROFILE-OVERRIDE-ABS-002
+      rule: Profiles may select, require, forbid, or conditionally activate global phases but must not create new phases.
+      fail_condition: mission_profile_declares_unknown_phase
+  profile_required_report_policy:
+    absolute_rules:
+    - id: MISSION-PROFILE-REPORT-ABS-001
+      rule: Every profile required report must exist in the report registry.
+      fail_condition: mission_profile_references_unknown_report
+validation:
+  required_checks:
+  - id: MISSION-PROFILES-CHECK-001
+    check: every_profile_references_known_phases
+    applies_when:
+      mission_profiles_loaded: true
+  fail_conditions:
+  - id: MISSION-PROFILES-001
+    condition: profile_references_unknown_phase
+    message: Mission profile references a phase not defined in the phase taxonomy.
+    severity: error

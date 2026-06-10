@@ -1,0 +1,1460 @@
+version: '1.0'
+file:
+  name: conventions.executor-routes.yaml
+  path: executors/conventions.executor-routes.yaml
+  role: central_executor_route_map
+  executability: router
+purpose: Define the central route map that agents use to resolve declared executor
+  route IDs into script-backed runtime actions.
+ownership:
+  owns:
+  - central_executor_route_map
+  - executor_route_lookup_rules
+  - executor_route_namespace
+  - executor_route_grouping_by_type
+  does_not_own:
+  - actual_script_implementation_code
+  - subsystem_local_business_rules
+  - phase_or_mission_authority
+  - manual_script_selection_by_agents
+activation:
+  mode: on_demand
+  activates_when:
+  - script_execution_required
+  - executor_route_resolution_required
+  skips_when:
+  - advisory_lookup_without_runtime_action
+inputs:
+  required: []
+  optional:
+  - declared_executor_routes
+  - active_lifecycle_hook
+  - changed_file_set
+  - mission_context
+  - phase_context
+outputs:
+  produces:
+  - central_executor_route_map
+  - executor_route_resolution_result
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - executors/conventions.executor-contract.yaml
+  optional_files: []
+sections:
+  route_resolution_rules:
+    lookup_key: route_id
+    namespace: global_route_namespace_with_optional_subsystem_prefix
+    unknown_route_behavior: fail_closed
+    script_path_authority: central_executor_route_map
+    local_script_path_override: forbidden
+    route_execution_order: declared_order_from_local_required_executor_routes
+  executor_routes:
+    validation:
+      validate_executor_routes:
+        description: Validate central executor routes and local route references.
+        script: scripts/validate-executor-routes.ts
+        required_inputs:
+        - executor_routes
+        - local_required_executor_routes
+        produced_outputs:
+        - executor_route_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - agents
+        - multi-agent
+        - execution
+        executor_type: validation
+      validate_route_invocation:
+        description: Validate a normalized executor route invocation request before
+          a route script runs; observe missing declared inputs while fail-closing
+          unknown route IDs and direct script references.
+        script: scripts/validate-route-invocation.ts
+        required_inputs:
+        - route_id
+        - central_executor_route_map
+        produced_outputs:
+        - route_invocation_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - executors
+        - claude-code
+        - missions
+        - multi-agent
+        executor_type: validation
+      validate_route_output:
+        description: Validate a route script result against the universal route output
+          contract in observe/normalization mode.
+        script: scripts/validate-route-output.ts
+        required_inputs:
+        - route_id
+        - route_output
+        - central_executor_route_map
+        produced_outputs:
+        - route_output_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - executors
+        - claude-code
+        - missions
+        - multi-agent
+        executor_type: validation
+      validate_authority_topology:
+        description: Validate compiled authority topology against distributed ownership
+          declarations and single-owner rules.
+        script: scripts/validate-authority-topology.ts
+        required_inputs:
+        - authority_topology
+        - ownership_declarations
+        produced_outputs:
+        - authority_topology_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - authority_topology
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - core
+        - executors
+        - reports
+        executor_type: validation
+      validate_phase_output:
+        description: Validate produced phase output against phase contracts and required
+          evidence.
+        script: scripts/validate-phase-output.ts
+        required_inputs:
+        - phase_output
+        - phase_contract
+        produced_outputs:
+        - phase_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts:
+        - phase_output
+        lifecycle_hooks:
+        - after_phase_output
+        failure_behavior: block
+        consumers:
+        - phases
+        - multi-agent
+        - reports
+        executor_type: validation
+      validate_phase_bundle:
+        description: Validate generated phase context bundle before an agent consumes
+          it.
+        script: scripts/validate-phase-bundle.ts
+        required_inputs:
+        - phase_context_bundle
+        - phase_bundle_schema
+        - active_phase_plan
+        produced_outputs:
+        - phase_bundle_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - phase_context_bundle
+        lifecycle_hooks:
+        - before_phase_start
+        failure_behavior: block
+        consumers:
+        - agents
+        - multi-agent
+        - phases
+        - reports
+        executor_type: validation
+      validate_changed_files:
+        description: Validate changed files and affected convention dependencies.
+        script: scripts/validate-changed-files.ts
+        required_inputs:
+        - changed_file_set
+        - reference_topology
+        produced_outputs:
+        - changed_file_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - changed_file_manifest
+        lifecycle_hooks:
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - execution
+        - testing
+        - reports
+        executor_type: validation
+      validate_references:
+        description: Validate file, subsystem, contract, route, and runtime artifact
+          references.
+        script: scripts/validate-references.ts
+        required_inputs:
+        - parsed_convention_files
+        produced_outputs:
+        - reference_validation_result
+        - reference_topology
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/topologies/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - core
+        - execution
+        - reports
+        executor_type: validation
+      validate_runtime_artifacts:
+        description: Validate runtime artifact topology, declarations, normalized
+          paths, required identity fields, producer-route coverage, consumer lists,
+          lifecycle, scope, and write modes.
+        script: scripts/validate-runtime-artifacts.ts
+        required_inputs:
+        - runtime_artifact_topology
+        - runtime_artifact_declarations
+        - runtime_artifact_references
+        - central_executor_route_map
+        produced_outputs:
+        - runtime_artifact_validation_result
+        - runtime_artifact_enforcement_report
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - runtime_artifact_topology
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - reports
+        - gates
+        - handoffs
+        - revisions
+        - multi-agent
+        executor_type: validation
+      validate_script_execution:
+        description: Verify executor route scripts with fixture-based valid and invalid
+          input cases, output shape checks, exit-code checks, and allowed-write-path
+          checks.
+        script: scripts/verify-scripts.ts
+        required_inputs:
+        - central_executor_route_map
+        - script_implementations
+        - script_test_fixtures
+        produced_outputs:
+        - script_verification_result
+        - script_verification_report
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - executors
+        - testing
+        - reports
+        executor_type: validation
+      validate_semantic_completeness:
+        description: Validate semantic completeness of convention declarations, phase
+          bundles, and phase outputs so work cannot pass with placeholders, vague
+          executable content, missing required evidence, or shallow completion claims.
+        script: scripts/validate-semantic-completeness.ts
+        required_inputs:
+        - semantic_completeness_contract
+        - parsed_convention_files
+        produced_outputs:
+        - semantic_completeness_validation_result
+        - semantic_completeness_report
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - core
+        - phases
+        - multi-agent
+        - reports
+        - missions
+        executor_type: validation
+      validate_gate_result:
+        description: Validate a script-produced gate result before Alpha or a downstream
+          phase consumes it; reject manually authored gate decisions.
+        script: scripts/validate-gate-result.ts
+        required_inputs:
+        - gate_result
+        - gate_contract
+        - validation_results
+        produced_outputs:
+        - gate_result_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - gate_result
+        lifecycle_hooks:
+        - on_gate_check
+        failure_behavior: block
+        consumers:
+        - gates
+        - multi-agent
+        - missions
+        - phases
+        executor_type: validation
+      validate_handoff:
+        description: Validate a script-produced handoff packet before the target agent
+          or phase consumes it; reject manually authored handoff packets.
+        script: scripts/validate-handoff.ts
+        required_inputs:
+        - agent_handoff_packet
+        - target_agent_requirements
+        - source_phase_output
+        produced_outputs:
+        - handoff_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - agent_handoff_packet
+        lifecycle_hooks:
+        - before_handoff
+        - after_handoff
+        failure_behavior: block
+        consumers:
+        - handoffs
+        - agents
+        - multi-agent
+        - phases
+        executor_type: validation
+      validate_revision_task:
+        description: Validate a script-produced revision task before revision work
+          starts or mission state records it as actionable; reject manually authored
+          revision decisions.
+        script: scripts/validate-revision-task.ts
+        required_inputs:
+        - revision_task
+        - failure_result
+        - remediation_mapping
+        produced_outputs:
+        - revision_task_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - revision_task
+        lifecycle_hooks:
+        - on_validation_failure
+        failure_behavior: block
+        consumers:
+        - revisions
+        - risk
+        - multi-agent
+        - reports
+        executor_type: validation
+      validate_report_evidence:
+        description: Validate evidence_manifest_v2 and report evidence references
+          before report consumption.
+        script: scripts/validate-report-evidence.ts
+        required_inputs:
+        - evidence_manifest_v2
+        - report_artifacts
+        produced_outputs:
+        - report_evidence_validation_result
+        - report_evidence_validation_report
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - evidence_index
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - multi-agent
+        - missions
+        executor_type: validation
+      validate_runtime_telemetry:
+        description: Validate runtime telemetry event, summary, and report artifact
+          shape/coverage without enforcing telemetry workflow policy.
+        script: scripts/validate-runtime-telemetry.ts
+        required_inputs:
+        - runtime_telemetry_events
+        - runtime_telemetry_summary
+        - runtime_telemetry_report
+        produced_outputs:
+        - runtime_telemetry_validation_report
+        allowed_write_paths:
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - runtime_telemetry_events
+        - runtime_telemetry_summary
+        - runtime_telemetry_report
+        lifecycle_hooks:
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - missions
+        - executors
+        executor_type: validation
+      validate_claude_execution_plan:
+        description: Validate the generated Claude Code execution plan before Claude
+          Code runs a mission or phase.
+        script: scripts/validate-claude-execution-plan.ts
+        required_inputs:
+        - claude_execution_plan
+        - central_executor_route_map
+        - claude_stop_conditions
+        produced_outputs:
+        - claude_execution_plan_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - claude_execution_plan
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        failure_behavior: block
+        consumers:
+        - claude-code
+        - multi-agent
+        - reports
+        executor_type: validation
+      validate_claude_native_integration:
+        description: Validate Claude Code native integration files, skills, subagents,
+          hooks, and route-backed command usage.
+        script: scripts/validate-claude-native-integration.ts
+        required_inputs:
+        - claude_project_files
+        - central_executor_route_map
+        - claude_native_integration_contract
+        produced_outputs:
+        - claude_native_integration_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - claude-code
+        - executors
+        - reports
+        executor_type: validation
+      validate_validation_result:
+        description: Validate and normalize validator output against the universal
+          validation result contract while preserving existing validator pass/fail
+          policy during rollout.
+        script: scripts/validate-validation-result.ts
+        required_inputs:
+        - validation_result
+        - validation_result_contract
+        produced_outputs:
+        - validation_result_contract_check
+        - normalized_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - after_phase_output
+        - on_gate_check
+        - on_validation_failure
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - core
+        - executors
+        - gates
+        - reports
+        - missions
+        - multi-agent
+        executor_type: validation
+      validate_transition_legality:
+        description: Validate requested mission phase transition against the transition
+          legality graph in observe/warn mode.
+        script: scripts/validate-transition-legality.ts
+        required_inputs:
+        - mission_id
+        - mission_state
+        - requested_next_phase
+        - transition_legality_graph
+        produced_outputs:
+        - transition_legality_evaluation
+        - transition_legality_warning
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts:
+        - mission_state
+        - mission_journal
+        - mission_checkpoint
+        lifecycle_hooks:
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - missions
+        - multi-agent
+        - claude-code
+        - executors
+        executor_type: validation
+      run_dry_run_certification:
+        description: Run adapter-neutral dry-run mission certification checks from
+          generated runtime artifacts without mutating production source behavior.
+        script: scripts/run-dry-run-certification.ts
+        required_inputs:
+        - certification_scenarios
+        - runtime_artifacts
+        produced_outputs:
+        - dry_run_certification_result
+        - dry_run_certification_report
+        - dry_run_certification_completion
+        allowed_write_paths:
+        - .ai/certification/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_complete
+        - after_file_change
+        failure_behavior: warn
+        consumers:
+        - missions
+        - reports
+        - multi-agent
+        - executors
+        executor_type: validation
+    compiler:
+      compile_authority_topology:
+        description: Compile distributed ownership declarations into an authority
+          topology and conflict report.
+        script: scripts/compile-authority-topology.ts
+        required_inputs:
+        - parsed_convention_files
+        - ownership_declarations
+        produced_outputs:
+        - authority_topology
+        - authority_conflict_report
+        allowed_write_paths:
+        - .ai/topologies/**
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - core
+        - executors
+        - execution
+        executor_type: compiler
+      compile_runtime_artifact_topology:
+        description: Compile runtime artifact declarations and .ai usages into an
+          artifact topology with path normalization, declaration coverage, producer-route
+          inference, and conflict reporting.
+        script: scripts/compile-runtime-artifact-topology.ts
+        required_inputs:
+        - runtime_artifact_declarations
+        - runtime_artifact_references
+        produced_outputs:
+        - runtime_artifact_topology
+        - artifact_conflict_report
+        - runtime_artifact_reference_map
+        allowed_write_paths:
+        - .ai/topologies/**
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - reports
+        - gates
+        - handoffs
+        - revisions
+        executor_type: compiler
+      compile_adapter_topology:
+        description: Compile adapter convention declarations, executor route mappings,
+          and runtime artifact registrations into generated adapter topology for adapter-neutral
+          runtime consumers.
+        script: scripts/compile-adapter-topology.ts
+        required_inputs:
+        - adapter_convention_files
+        - central_executor_route_map
+        - runtime_artifact_registry
+        produced_outputs:
+        - adapter_topology
+        - adapter_topology_report
+        allowed_write_paths:
+        - .ai/topologies/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - adapters
+        - architecture
+        - source
+        - validation
+        - reports
+        executor_type: compiler
+      collect_source_artifacts:
+        description: Collect universal source artifact records, source file hashes,
+          and lightweight dependency edges as source-truth evidence for later adapters
+          and quality gates.
+        script: scripts/collect-source-artifacts.ts
+        required_inputs:
+        - project_source_tree
+        - source_artifact_model
+        produced_outputs:
+        - source_artifact_manifest
+        - source_collection_report
+        allowed_write_paths:
+        - .ai/source-artifacts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - validation
+        - missions
+        - execution
+        - architecture
+        executor_type: compiler
+      analyze_typescript_source:
+        description: Consume the universal source artifact manifest and emit TypeScript
+          language-adapter evidence without enforcing framework or architecture quality
+          policy.
+        script: scripts/analyze-typescript-source.ts
+        required_inputs:
+        - source_artifact_manifest
+        - language_adapter_contract
+        - typescript_adapter_contract
+        produced_outputs:
+        - typescript_source_analysis
+        - typescript_adapter_report
+        allowed_write_paths:
+        - .ai/source-artifacts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - source_artifact_manifest
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - source
+        - validation
+        - reports
+        - architecture
+        executor_type: compiler
+      analyze_nestjs_source:
+        description: Consume TypeScript language-adapter evidence and emit NestJS
+          framework-adapter evidence without enforcing framework or architecture quality
+          policy.
+        script: scripts/analyze-nestjs-source.ts
+        required_inputs:
+        - typescript_source_analysis
+        - framework_adapter_contract
+        - nestjs_adapter_contract
+        produced_outputs:
+        - nestjs_source_analysis
+        - nestjs_adapter_report
+        allowed_write_paths:
+        - .ai/source-artifacts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - typescript_source_analysis
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - adapters
+        - source
+        - validation
+        - reports
+        - architecture
+        executor_type: compiler
+      analyze_safe_structure_change:
+        description: Analyze proposed decomposition, deletion, or consolidation changes
+          against the universal source artifact manifest in observe mode without executing
+          structural changes or enforcing architecture gates.
+        script: scripts/analyze-safe-structure-change.ts
+        required_inputs:
+        - source_artifact_manifest
+        - safe_structure_change_protocol
+        produced_outputs:
+        - safe_structure_change_analysis
+        - safe_structure_change_report
+        allowed_write_paths:
+        - .ai/source-artifacts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - source_artifact_manifest
+        lifecycle_hooks:
+        - before_phase_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - architecture
+        - refactoring
+        - source
+        - validation
+        - reports
+        executor_type: compiler
+      resolve_mission_mode_policy:
+        description: Resolve mission-mode policy in observe mode from mission profile,
+          mission state, and adapter evidence without enforcing score thresholds.
+        script: scripts/resolve-mission-mode-policy.ts
+        required_inputs:
+        - mission_profile
+        - mission_mode_policy_contract
+        produced_outputs:
+        - resolved_mission_mode_policy
+        - mission_mode_policy_report
+        allowed_write_paths:
+        - .ai/policy/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - policy
+        - missions
+        - validation
+        - reports
+        - gates
+        - executors
+        executor_type: compiler
+      evaluate_score_decision:
+        description: Evaluate observe-mode score vectors against resolved mission-mode
+          thresholds and emit deterministic decision artifacts without blocking workflow.
+        script: scripts/evaluate-score-decision.ts
+        required_inputs:
+        - resolved_mission_mode_policy
+        - score_decision_contract
+        produced_outputs:
+        - score_decision
+        - score_decision_report
+        allowed_write_paths:
+        - .ai/scoring/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - resolved_mission_mode_policy
+        lifecycle_hooks:
+        - before_phase_start
+        - after_file_change
+        - on_gate_check
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - scoring
+        - policy
+        - missions
+        - validation
+        - reports
+        - gates
+        executor_type: compiler
+      analyze_architecture_quality:
+        description: Analyze architecture quality evidence from source artifacts,
+          generated adapter topology, optional adapter outputs, mission-mode policy,
+          and safe-structure outputs in observe mode without enforcing architecture
+          quality gates.
+        script: scripts/analyze-architecture-quality.ts
+        required_inputs:
+        - source_artifact_manifest
+        - adapter_topology
+        - optional_language_analysis_outputs
+        - optional_framework_analysis_outputs
+        - mission_mode_policy
+        - architecture_quality_gate_contract
+        produced_outputs:
+        - architecture_quality_analysis
+        - architecture_quality_report
+        allowed_write_paths:
+        - .ai/source-artifacts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - source_artifact_manifest
+        - adapter_topology
+        lifecycle_hooks:
+        - before_phase_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - architecture
+        - source
+        - adapters
+        - policy
+        - validation
+        - reports
+        - gates
+        executor_type: compiler
+      analyze_global_normalization:
+        description: Analyze global normalization evidence from the source artifact
+          manifest, generated adapter topology, optional adapter outputs, and architecture-quality
+          outputs in observe mode without rewriting files or enforcing normalization
+          decisions.
+        script: scripts/analyze-global-normalization.ts
+        required_inputs:
+        - source_artifact_manifest
+        - adapter_topology
+        - optional_language_analysis_outputs
+        - optional_framework_analysis_outputs
+        - optional_architecture_quality_analysis
+        - global_normalization_protocol
+        produced_outputs:
+        - global_normalization_analysis
+        - global_normalization_report
+        allowed_write_paths:
+        - .ai/source-artifacts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - source_artifact_manifest
+        - adapter_topology
+        lifecycle_hooks:
+        - before_phase_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - architecture
+        - source
+        - adapters
+        - validation
+        - reports
+        - gates
+        executor_type: compiler
+      analyze_prompt_contracts:
+        description: Analyze Claude-facing prompt surfaces against the prompt contract
+          standardization model in observe mode without rewriting prompt content.
+        script: scripts/analyze-prompt-contracts.ts
+        required_inputs:
+        - claude_prompt_surfaces
+        - central_executor_route_map
+        - prompt_contract_standardization_protocol
+        produced_outputs:
+        - prompt_contract_analysis
+        - prompt_contract_report
+        allowed_write_paths:
+        - .ai/prompt-contracts/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: warn
+        consumers:
+        - claude-code
+        - agents
+        - prompts
+        - validation
+        - reports
+        executor_type: compiler
+      compile_context_bundle:
+        description: Compile retrieval-first runtime context bundle and load trace
+          for a selected workflow scope.
+        script: scripts/compile-context-bundle.ts
+        required_inputs:
+        - executor_routes
+        - runtime_artifact_registry
+        - claude_subsystem_engagement_map
+        produced_outputs:
+        - compiled_context_bundle
+        - context_load_trace
+        - context_bundle_report
+        allowed_write_paths:
+        - .ai/context/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - executor_routes
+        - runtime_artifact_registry
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        failure_behavior: warn
+        consumers:
+        - claude-code
+        - multi-agent
+        - reports
+        - prompts
+        executor_type: compiler
+    generator:
+      generate_phase_bundle:
+        description: Generate minimal phase context bundle from active mission, phase
+          contract, owner agent, executor routes, and relevant convention slices.
+        script: scripts/generate-phase-bundle.ts
+        required_inputs:
+        - mission_context
+        - active_phase
+        - active_phase_plan
+        - phase_contract
+        - owner_agent_contract
+        - central_executor_route_map
+        - loading_group_map
+        - required_output_templates
+        produced_outputs:
+        - phase_context_bundle
+        - phase_bundle_manifest
+        allowed_write_paths:
+        - .ai/bundles/**
+        required_artifacts:
+        - active_phase_plan
+        - phase_contract
+        lifecycle_hooks:
+        - before_phase_start
+        failure_behavior: block
+        consumers:
+        - agents
+        - multi-agent
+        - phases
+        - executors
+        executor_type: generator
+      generate_claude_execution_plan:
+        description: Generate the Claude Code mission execution plan from the harness
+          contract and central executor routes.
+        script: scripts/generate-claude-execution-plan.ts
+        required_inputs:
+        - claude_code_harness_contract
+        - central_executor_route_map
+        - mission_context
+        produced_outputs:
+        - claude_execution_plan
+        allowed_write_paths:
+        - .ai/claude/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        failure_behavior: block
+        consumers:
+        - claude-code
+        - multi-agent
+        - reports
+        executor_type: generator
+    gate:
+      run_gate_check:
+        description: Run declared gate checks and write the only authoritative machine-readable
+          gate result; agents and Alpha may not manually decide gate pass/fail.
+        script: scripts/run-gate-check.ts
+        required_inputs:
+        - gate_id
+        - gate_inputs
+        - validation_results
+        produced_outputs:
+        - gate_result
+        allowed_write_paths:
+        - .ai/gates/**
+        - .ai/reports/**
+        required_artifacts:
+        - validation_result
+        lifecycle_hooks:
+        - on_gate_check
+        failure_behavior: block
+        consumers:
+        - gates
+        - multi-agent
+        - missions
+        executor_type: gate
+    handoff:
+      prepare_agent_handoff:
+        description: Generate the only authoritative handoff packet from a source
+          phase output and target agent requirements; agents may not manually author
+          handoff packets.
+        script: scripts/prepare-agent-handoff.ts
+        required_inputs:
+        - source_phase_output
+        - target_agent_requirements
+        produced_outputs:
+        - agent_handoff_packet
+        allowed_write_paths:
+        - .ai/handoffs/**
+        required_artifacts:
+        - source_phase_output
+        lifecycle_hooks:
+        - before_handoff
+        failure_behavior: block
+        consumers:
+        - handoffs
+        - agents
+        - multi-agent
+        executor_type: handoff
+    revision:
+      create_revision_task:
+        description: Generate the only authoritative revision task/decision from a
+          failed validation or gate result; agents and Alpha may trigger this route
+          but may not manually author revision decisions.
+        script: scripts/create-revision-task.ts
+        required_inputs:
+        - failure_result
+        - remediation_mapping
+        produced_outputs:
+        - revision_task
+        allowed_write_paths:
+        - .ai/revisions/**
+        - .ai/reports/**
+        required_artifacts:
+        - failure_result
+        lifecycle_hooks:
+        - on_validation_failure
+        failure_behavior: revise
+        consumers:
+        - revisions
+        - risk
+        - multi-agent
+        executor_type: revision
+      analyze_revision_loop:
+        description: Analyze revision retry fingerprints and no-progress signals in
+          observe mode before revision reruns continue; records warnings without blocking.
+        script: scripts/analyze-revision-loop.ts
+        required_inputs:
+        - revision_task
+        - failure_result
+        - mission_context
+        produced_outputs:
+        - revision_loop_analysis
+        - revision_loop_analysis_report
+        allowed_write_paths:
+        - .ai/revisions/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - on_validation_failure
+        failure_behavior: warn
+        consumers:
+        - revisions
+        - risk
+        - multi-agent
+        - reports
+        executor_type: revision
+    report:
+      collect_phase_report:
+        description: Collect phase evidence, validation results, gate outcomes, and
+          unresolved issues into a phase report.
+        script: scripts/collect-phase-report.ts
+        required_inputs:
+        - phase_output
+        - validation_results
+        - gate_results
+        produced_outputs:
+        - phase_report
+        allowed_write_paths:
+        - .ai/reports/**
+        required_artifacts:
+        - phase_output
+        lifecycle_hooks:
+        - after_phase_output
+        failure_behavior: warn
+        consumers:
+        - reports
+        - phases
+        - multi-agent
+        executor_type: report
+      collect_evidence:
+        description: Collect script-produced runtime evidence into validated evidence_manifest_v2
+          plus legacy evidence index compatibility output.
+        script: scripts/collect-evidence.ts
+        required_inputs:
+        - validation_results
+        - changed_file_results
+        - gate_results
+        - handoff_packets
+        - revision_tasks
+        - phase_reports
+        - runtime_artifact_topology
+        produced_outputs:
+        - evidence_manifest_v2
+        - evidence_index
+        - evidence_collection_report
+        allowed_write_paths:
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - multi-agent
+        - missions
+        - gates
+        - handoffs
+        - revisions
+        executor_type: report
+      generate_final_mission_report:
+        description: Generate the final mission report from collected executor/script
+          evidence, validation results, transition artifacts, and unresolved issue
+          records.
+        script: scripts/generate-final-mission-report.ts
+        required_inputs:
+        - evidence_index
+        - phase_reports
+        - validation_results
+        - gate_results
+        - handoff_packets
+        - revision_tasks
+        - unresolved_issues
+        produced_outputs:
+        - final_mission_report
+        - mission_evidence_summary
+        allowed_write_paths:
+        - .ai/reports/**
+        required_artifacts:
+        - evidence_index
+        lifecycle_hooks:
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - missions
+        - multi-agent
+        - agents
+        executor_type: report
+      collect_runtime_telemetry:
+        description: Collect runtime telemetry events from mission journals, validation
+          outputs, evidence manifests, context traces, and report artifacts in observe
+          mode.
+        script: scripts/collect-runtime-telemetry.ts
+        required_inputs:
+        - runtime_artifacts
+        produced_outputs:
+        - runtime_telemetry_events
+        - runtime_telemetry_summary
+        - runtime_telemetry_report
+        allowed_write_paths:
+        - .ai/telemetry/**
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        - after_file_change
+        failure_behavior: warn
+        consumers:
+        - reports
+        - missions
+        - multi-agent
+        - executors
+        executor_type: report
+    mission_controller:
+      initialize_mission:
+        description: Initialize authoritative mission runtime state in observe mode
+          before Claude begins phase execution.
+        script: scripts/initialize-mission.ts
+        required_inputs:
+        - mission_id
+        - mission_context
+        produced_outputs:
+        - mission_state
+        - mission_controller_event
+        allowed_write_paths:
+        - .ai/missions/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        failure_behavior: block
+        consumers:
+        - missions
+        - multi-agent
+        - claude-code
+        - reports
+        executor_type: mission_controller
+      inspect_mission_state:
+        description: Inspect authoritative mission runtime state without mutating
+          workflow authority.
+        script: scripts/inspect-mission-state.ts
+        required_inputs:
+        - mission_id
+        - mission_state
+        produced_outputs:
+        - mission_state_inspection_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts:
+        - mission_state
+        lifecycle_hooks:
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - missions
+        - multi-agent
+        - claude-code
+        - reports
+        executor_type: mission_controller
+      resume_mission:
+        description: Resume an interrupted mission by validating mission state, append-only
+          journal, and checkpoint before Claude continues workflow execution.
+        script: scripts/resume-mission.ts
+        required_inputs:
+        - mission_id
+        - mission_state
+        - mission_journal
+        - mission_checkpoint
+        produced_outputs:
+        - mission_state
+        - mission_controller_event
+        - mission_resume_result
+        allowed_write_paths:
+        - .ai/missions/**
+        - .ai/validation/**
+        required_artifacts:
+        - mission_state
+        - mission_journal
+        - mission_checkpoint
+        lifecycle_hooks:
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - missions
+        - multi-agent
+        - claude-code
+        - reports
+        executor_type: mission_controller
+      advance_mission:
+        description: Advance mission state through the route-backed mission controller
+          in observe mode; record proposed transitions before later enforcement phases
+          add legality blocking.
+        script: scripts/advance-mission.ts
+        required_inputs:
+        - mission_id
+        - mission_state
+        - transition_request
+        produced_outputs:
+        - mission_state
+        - mission_controller_event
+        allowed_write_paths:
+        - .ai/missions/**
+        - .ai/validation/**
+        required_artifacts:
+        - mission_state
+        lifecycle_hooks:
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - missions
+        - multi-agent
+        - claude-code
+        - reports
+        executor_type: mission_controller
+    invocation:
+      invoke_route:
+        description: Invoke a centralized executor route through the universal invocation/output
+          contract wrapper while preserving existing route IDs and script behavior.
+        script: scripts/invoke-route.ts
+        required_inputs:
+        - route_id
+        - central_executor_route_map
+        produced_outputs:
+        - route_invocation_result
+        - route_output_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        - .ai/missions/**
+        - .ai/bundles/**
+        - .ai/topologies/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - executors
+        - claude-code
+        - missions
+        - multi-agent
+        executor_type: invocation
+    bundle:
+      generate_mission_bundle:
+        description: Generate mission-level context bundle and execution route list.
+        script: scripts/generate-mission-bundle.ts
+        required_inputs:
+        - mission_type
+        - mission_context
+        - subsystem_entrypoint_map
+        produced_outputs:
+        - mission_context_bundle
+        allowed_write_paths:
+        - .ai/bundles/**
+        required_artifacts:
+        - mission_definition
+        lifecycle_hooks:
+        - before_mission_start
+        failure_behavior: block
+        consumers:
+        - missions
+        - agents
+        - multi-agent
+        executor_type: bundle
+validation:
+  required_checks:
+  - required_executor_route_fields_present
+  - unknown_route_references_fail_closed
+  - script_paths_resolve_through_central_routes
+  - validation_routes_present_for_authority_references_changed_files_and_executor_routes
+  - validation_route_outputs_are_written_only_to_allowed_artifact_paths
+  - phase_bundle_generation_route_present
+  - phase_bundle_validation_route_present
+  - phase_bundle_generation_followed_by_validation_before_agent_consumption
+  - runtime_artifact_validation_route_present
+  - local_lifecycle_hooks_declare_required_executor_routes
+  - runtime_artifact_topology_compilation_route_present
+  - runtime_artifact_validation_route_blocks_conflicts
+  - runtime_artifact_validation_consumes_compiled_topology
+  - script_execution_verification_route_present
+  - script_execution_verification_is_route_backed
+  - scripts_return_standard_result_shape
+  - scripts_fail_invalid_input_cases
+  - scripts_write_only_allowed_outputs
+  - semantic_completeness_validation_route_present
+  - semantic_completeness_validation_is_route_backed
+  - semantic_completeness_blocks_placeholder_or_shallow_outputs
+  - gate_result_validation_route_present
+  - handoff_validation_route_present
+  - revision_task_validation_route_present
+  - gate_handoff_revision_routes_are_script_backed
+  - transition_artifacts_are_validated_before_consumption
+  - handoff_packets_are_script_produced_only
+  - gate_pass_fail_results_are_script_produced_only
+  - revision_decisions_are_script_produced_only
+  - transition_artifacts_reject_manual_authoring
+  - report_evidence_collection_route_present
+  - report_evidence_validation_route_present
+  - final_mission_report_generation_route_present
+  - reports_are_generated_from_script_evidence_not_agent_claims
+  - claude_native_integration_validation_route_present
+  - mission_controller_routes_present
+  - mission_resume_route_present
+  - mission_controller_initializes_state_before_phase_execution
+  - universal_route_invocation_contract_present
+  - universal_route_output_contract_present
+  - route_invocation_validation_route_present
+  - route_output_validation_route_present
+  - route_invocation_wrapper_route_present
+  fail_conditions:
+  - unknown_executor_route
+  - direct_script_reference_from_local_subsystem_file
+  - executor_route_missing_script
+  - executor_route_missing_failure_behavior
+  - missing_foundational_validation_route
+  - validation_route_not_script_backed
+  - missing_phase_bundle_generation_route
+  - missing_phase_bundle_validation_route
+  - agent_consumes_unvalidated_phase_bundle
+  - missing_runtime_artifact_validation_route
+  - lifecycle_hook_missing_required_executor_routes
+  - runtime_artifact_topology_conflict_unblocked
+  - runtime_artifact_validation_not_route_backed
+  - missing_script_execution_verification_route
+  - script_verification_not_route_backed
+  - script_invalid_input_silently_passes
+  - script_result_shape_invalid
+  - script_write_path_violation
+  - missing_semantic_completeness_validation_route
+  - semantic_completeness_validation_not_route_backed
+  - semantic_completeness_violation_unblocked
+  - missing_gate_result_validation_route
+  - missing_handoff_validation_route
+  - missing_revision_task_validation_route
+  - transition_artifact_consumed_without_validation
+  - gate_handoff_revision_route_not_script_backed
+  - manual_handoff_packet_authored_by_agent
+  - manual_gate_result_authored_by_agent
+  - manual_revision_decision_authored_by_agent
+  - transition_decision_not_script_produced
+  - missing_report_evidence_collection_route
+  - missing_report_evidence_validation_route
+  - missing_final_mission_report_generation_route
+  - agent_authored_final_report_without_evidence_index
+  - report_generated_without_script_evidence
+  - missing_claude_native_integration_validation_route
+  - missing_mission_controller_route
+  - mission_state_advanced_without_controller_route
+  - missing_universal_route_invocation_contract
+  - missing_universal_route_output_contract
+  - missing_route_invocation_validation_route
+  - missing_route_output_validation_route
+  - missing_route_invocation_wrapper_route
+  - malformed_route_output_unblocked

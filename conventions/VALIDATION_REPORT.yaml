@@ -1,0 +1,97 @@
+validation_report:
+  milestone: phase_20_dry_run_certification_complete
+  status: pass_with_documented_environment_limitations
+  summary:
+    yaml_files: 186
+    typescript_script_files: 53
+    json_files: 2
+    total_packaged_files: 242
+    executor_route_count: validated_by_validate_executor_routes
+    yaml_parse_errors: 0
+    missing_required_dependencies: 0
+    required_dry_run_scenario_count: 8
+    registered_dry_run_fixture_count: 8
+    evidence_backed_dry_run_scenario_count: 8
+    aggregate_dry_run_certification: passed
+    dry_run_completion_marker: .ai/certification/dry-run-certification-completion.yaml generated
+      during validation and excluded from package
+    generated_runtime_artifacts_packaged: false
+    node_modules_packaged: false
+    package_lock_packaged: false
+    claude_hidden_project_files_packaged: false
+    claude_code_convention_files: 9
+  dry_run_certification:
+    declared_required_scenarios:
+    - small_feature
+    - bugfix
+    - refactor
+    - gate_block
+    - revision_loop
+    - resume_after_shutdown
+    - final_report
+    - illegal_transition_rejection
+    registered_fixture_ids:
+    - small_feature_minimal_validation_only
+    - bugfix_minimal_validation_only
+    - refactor_minimal_source_quality_only
+    - gate_block_minimal_validation_only
+    - revision_loop_minimal_validation_only
+    - resume_after_shutdown_minimal_recovery_only
+    - illegal_transition_rejection_minimal_controller_block_only
+    - final_report_minimal_evidence_backed_only
+    completion_sequence_documented: true
+    completion_marker_supported: true
+    aggregate_required_scenario_validation_supported: true
+    clean_runtime_artifact_start_required: true
+    completion_marker_command: npm --prefix conventions/scripts run executor -- --route
+      run_dry_run_certification --require-all-declared-scenarios true --write-completion-marker
+      true --enforcement-mode controlled_enforce
+  validations_run_for_dry_run_certification_checkpoint:
+  - name: yaml_parse_validation
+    result: passed
+    details: 186 YAML files parsed successfully
+  - name: typescript_compile_check
+    result: passed
+    details: npx tsc --noEmit completed successfully in conventions/scripts
+  - name: validate_executor_routes
+    result: passed
+    details: npm --prefix scripts run validate:executor-routes
+  - name: clean_aggregate_completion_sequence
+    result: passed
+    details: all declared dry-run scenarios certified and completion marker generated
+  - name: validate_report_evidence
+    result: passed
+    details: npm --prefix scripts run validate:report-evidence after evidence/report
+      generation
+  - name: compile_runtime_artifact_topology
+    result: passed_with_existing_warnings
+    details: existing normalization warnings unchanged
+  - name: validate_runtime_artifacts
+    result: passed_with_existing_warnings
+    details: existing warnings unchanged
+  - name: validate_references
+    result: passed
+    details: npm --prefix scripts run validate:references
+  - name: zip_integrity_exclusion_check
+    result: passed
+    details: package excludes .ai, node_modules, and package-lock artifacts
+  known_environment_limitations:
+  - Full verify:scripts was not used as the gating validation in this environment
+    because prior Phase 20 checkpoints consistently timed out.
+  - validate:claude-native-integration is package-surface-dependent here because this
+    ZIP does not include CLAUDE.md or hidden .claude/* project files.
+  - Runtime .ai artifacts are generated during validation only and intentionally excluded
+    from the checkpoint package.
+  checks:
+    yaml_parse_errors: []
+    missing_required_dependencies: []
+    unknown_local_executor_route_references: []
+    dry_run_scenario_fixture_gaps: []
+    dry_run_aggregate_certification_gaps: []
+  notes:
+  - Phase 20 dry-run certification now has eight declared required scenarios, each
+    with a registered fixture and evidence-backed certification path.
+  - Aggregate certification from a clean .ai runtime artifact state passes and writes
+    a script-produced completion marker.
+  - The checkpoint package contains source/contracts/scripts only; generated runtime
+    artifacts are excluded.
