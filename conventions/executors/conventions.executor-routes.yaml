@@ -613,6 +613,31 @@ sections:
         - reports
         - claude-code
         executor_type: validation
+      validate_production_enforcement:
+        description: Validate central production enforcement rollout policy before any observe/warn control is upgraded to blocking behavior.
+        script: scripts/validate-production-enforcement.ts
+        required_inputs:
+        - central_executor_route_map
+        - production_enforcement_policy
+        produced_outputs:
+        - production_enforcement_policy_validation_result
+        - production_enforcement_policy_report
+        allowed_write_paths:
+        - .ai/validation/**
+        - .ai/reports/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - before_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - policy
+        - executors
+        - certification
+        - missions
+        - reports
+        executor_type: validation
     compiler:
       compile_authority_topology:
         description: Compile distributed ownership declarations into an authority
@@ -1462,6 +1487,8 @@ validation:
   - route_invocation_validation_route_present
   - route_output_validation_route_present
   - route_invocation_wrapper_route_present
+  - production_enforcement_policy_validation_route_present
+  - enforcement_rollout_policy_is_route_backed
   fail_conditions:
   - unknown_executor_route
   - direct_script_reference_from_local_subsystem_file
@@ -1507,3 +1534,5 @@ validation:
   - missing_route_output_validation_route
   - missing_route_invocation_wrapper_route
   - malformed_route_output_unblocked
+  - missing_production_enforcement_policy_validation_route
+  - production_enforcement_policy_invalid
