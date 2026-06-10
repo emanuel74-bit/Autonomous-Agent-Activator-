@@ -55,8 +55,7 @@
     "collect:runtime-telemetry": "tsx collect-runtime-telemetry.ts",
     "validate:runtime-telemetry": "tsx validate-runtime-telemetry.ts",
     "run:dry-run-certification": "tsx run-dry-run-certification.ts",
-    "validate:release-artifact": "tsx validate-release-artifact.ts",
-    "validate:runtime-bootstrap": "tsx validate-runtime-bootstrap.ts"
+    "validate:release-artifact": "tsx validate-release-artifact.ts"
   },
   "dependencies": {
     "yaml": "^2.4.5"

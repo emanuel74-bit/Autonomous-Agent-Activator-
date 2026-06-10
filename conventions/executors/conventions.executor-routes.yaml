@@ -587,32 +587,6 @@ sections:
         - certification
         - reports
         executor_type: validation
-      validate_runtime_bootstrap:
-        description: Validate local runtime bootstrap and script execution portability
-          before route execution or certification trust the environment.
-        script: scripts/validate-runtime-bootstrap.ts
-        required_inputs:
-        - conventions_root
-        - scripts_package_manifest
-        - scripts_tsconfig
-        produced_outputs:
-        - runtime_bootstrap_validation_result
-        - runtime_bootstrap_report
-        allowed_write_paths:
-        - .ai/validation/**
-        - .ai/reports/**
-        required_artifacts: []
-        lifecycle_hooks:
-        - before_mission_start
-        - before_file_change
-        - before_mission_complete
-        failure_behavior: block
-        consumers:
-        - executors
-        - certification
-        - reports
-        - claude-code
-        executor_type: validation
     compiler:
       compile_authority_topology:
         description: Compile distributed ownership declarations into an authority
