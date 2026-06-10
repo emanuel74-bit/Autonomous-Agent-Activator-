@@ -27,7 +27,7 @@
     "generate:final-mission-report": "tsx generate-final-mission-report.ts",
     "generate:claude-execution-plan": "tsx generate-claude-execution-plan.ts",
     "validate:claude-execution-plan": "tsx validate-claude-execution-plan.ts",
-    "executor": "tsx invoke-route.ts",
+    "executor": "tsx run-executor-route.ts",
     "mission:initialize": "npm run executor -- --route initialize_mission",
     "mission:inspect": "npm run executor -- --route inspect_mission_state",
     "mission:advance": "npm run executor -- --route advance_mission",
@@ -57,8 +57,7 @@
     "run:dry-run-certification": "tsx run-dry-run-certification.ts",
     "validate:release-artifact": "tsx validate-release-artifact.ts",
     "validate:runtime-bootstrap": "tsx validate-runtime-bootstrap.ts",
-    "validate:production-enforcement": "tsx validate-production-enforcement.ts",
-    "executor:hook": "tsx run-executor-route.ts"
+    "validate:production-enforcement": "tsx validate-production-enforcement.ts"
   },
   "dependencies": {
     "yaml": "^2.4.5"
