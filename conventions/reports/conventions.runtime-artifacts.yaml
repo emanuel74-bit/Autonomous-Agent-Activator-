@@ -2358,6 +2358,21 @@ sections:
     lifecycle: generated_runtime_output
     write_mode: single_writer
     required: after_release_manifest_generation
+  - artifact_id: ai_release_validation_result_yaml
+    path: .ai/release/release-validation-result.yaml
+    artifact_type: runtime_artifact
+    schema: release/conventions.release-validation-result-schema.yaml
+    producer: release_artifact_validator
+    producer_routes:
+    - validate_release_artifact
+    consumers:
+    - release/conventions.release-artifact-integrity.yaml
+    - reports/conventions.evidence-manifest.yaml
+    - certification/conventions.dry-run-certification.yaml
+    scope: package_runtime
+    lifecycle: generated_validation_output
+    write_mode: single_writer
+    required: after_release_artifact_validation
   - artifact_id: ai_release_outputs_glob
     path: .ai/release/**
     artifact_type: runtime_artifact_glob
@@ -2365,6 +2380,7 @@ sections:
     producer: release_executor_routes
     producer_routes:
     - generate_release_manifest
+    - validate_release_artifact
     consumers:
     - release/conventions.release-artifact-integrity.yaml
     - reports/conventions.evidence-manifest.yaml

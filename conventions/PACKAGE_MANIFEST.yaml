@@ -2,9 +2,9 @@ package_manifest:
   generated_for: Autonomous Agent Activator conventions system
   milestone: phase_20_dry_run_certification_complete
   yaml_file_count: 192
-  typescript_script_file_count: 54
+  typescript_script_file_count: 55
   json_file_count: 2
-  total_file_count: 249
+  total_file_count: 250
   root_folder: conventions/
   latest_package: conventions_dry_run_completion_marker_generic_rename.zip
   dry_run_certification_completion:
@@ -244,6 +244,7 @@ package_manifest:
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
   - scripts/validate-references.ts
+  - scripts/validate-release-artifact.ts
   - scripts/validate-report-evidence.ts
   - scripts/validate-revision-task.ts
   - scripts/validate-route-invocation.ts
@@ -316,6 +317,7 @@ package_manifest:
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
   - scripts/validate-references.ts
+  - scripts/validate-release-artifact.ts
   - scripts/validate-report-evidence.ts
   - scripts/validate-revision-task.ts
   - scripts/validate-route-invocation.ts

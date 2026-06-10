@@ -434,6 +434,31 @@ sections:
         - missions
         - executors
         executor_type: validation
+      validate_release_artifact:
+        description: Validate a generated release manifest against package declarations,
+          release artifact bytes, portability signals, and optional validation claims
+          in observe/warn rollout mode.
+        script: scripts/validate-release-artifact.ts
+        required_inputs:
+        - release_artifact_root
+        - release_manifest
+        - package_manifest
+        produced_outputs:
+        - release_validation_result
+        allowed_write_paths:
+        - .ai/release/**
+        - .ai/validation/**
+        required_artifacts:
+        - release_manifest
+        lifecycle_hooks:
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - release
+        - reports
+        - certification
+        executor_type: validation
       validate_claude_execution_plan:
         description: Validate the generated Claude Code execution plan before Claude
           Code runs a mission or phase.
