@@ -90,8 +90,6 @@ sections:
       - context
       - telemetry
       - certification
-      - runtime
-      - release
       skills:
       - run-phase
       - validate-phase
@@ -115,9 +113,6 @@ sections:
       - collect_runtime_telemetry
       - validate_runtime_telemetry
       - run_dry_run_certification
-      - validate_runtime_bootstrap
-      - validate_release_artifact
-      - validate_production_enforcement
       agents:
       - behavior_agent
       - reconnaissance_agent
@@ -147,9 +142,6 @@ sections:
       - .ai/reports/context-bundle-report.yaml
       - .ai/certification/dry-run-certification.yaml
       - .ai/reports/dry-run-certification-report.yaml
-      - .ai/reports/runtime-bootstrap-report.yaml
-      - .ai/reports/release-artifact-integrity-report.yaml
-      - .ai/reports/production-enforcement-policy-report.yaml
     architecture_design:
       subsystems:
       - architecture
@@ -266,8 +258,6 @@ sections:
       - scoring
       - telemetry
       - certification
-      - runtime
-      - release
       skills:
       - validate-phase
       - collect-report-evidence
@@ -286,9 +276,6 @@ sections:
       - collect_runtime_telemetry
       - validate_runtime_telemetry
       - run_dry_run_certification
-      - validate_runtime_bootstrap
-      - validate_release_artifact
-      - validate_production_enforcement
       agents:
       - validation_agent
       - testing_agent
@@ -307,9 +294,6 @@ sections:
       - .ai/reports/runtime-telemetry-report.yaml
       - .ai/certification/dry-run-certification.yaml
       - .ai/reports/dry-run-certification-report.yaml
-      - .ai/reports/runtime-bootstrap-report.yaml
-      - .ai/reports/release-artifact-integrity-report.yaml
-      - .ai/reports/production-enforcement-policy-report.yaml
     claude_native_runtime:
       subsystems:
       - claude-code
@@ -352,12 +336,10 @@ sections:
   - planning
   - refactoring
   - reports
-  - release
   - revisions
   - scoring
   - risk
   - roles
-  - runtime
   - source
   - structure
   - testing

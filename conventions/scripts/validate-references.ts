@@ -24,6 +24,7 @@ const topology: any = { files: {}, route_references: [], runtime_artifact_refere
 const removedRefs = [
   "core/conventions.authority-registry.yaml",
   "core/conventions.authority-boundaries.yaml",
+  "scripts/conventions.scripts.yaml",
   "scripts/conventions.script-contract.yaml",
   "scripts/conventions.script-io.yaml",
   "scripts/conventions.script-safety.yaml",

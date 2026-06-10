@@ -219,10 +219,6 @@ export function finish(scriptId: string, issues: Issue[], outputs: string[] = []
   const errors = issues.filter(i => i.severity === "error" || i.severity === "critical");
   const warnings = issues.filter(i => i.severity === "warning");
   const info = issues.filter(i => i.severity === "info");
-  const summaryWithValidationResult: JsonMap = {
-    ...summary,
-    validation_result: summary.validation_result ?? buildUniversalValidationResult(scriptId, issues),
-  };
   const result: ScriptResult = {
     script_id: scriptId,
     status: errors.length ? "fail" : "pass",
@@ -230,7 +226,7 @@ export function finish(scriptId: string, issues: Issue[], outputs: string[] = []
     warnings,
     info,
     outputs,
-    summary: summaryWithValidationResult,
+    summary,
   };
   const root = resolveConventionsRoot();
   writeYamlFile(path.join(root, ".ai", "validation", `${scriptId}.result.yaml`), result);
