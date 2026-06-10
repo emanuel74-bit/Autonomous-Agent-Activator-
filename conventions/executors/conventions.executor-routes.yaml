@@ -564,29 +564,6 @@ sections:
         - multi-agent
         - executors
         executor_type: validation
-      validate_release_artifact:
-        description: Validate release artifact integrity in observe mode before certification
-          or production-readiness claims trust a package snapshot.
-        script: scripts/validate-release-artifact.ts
-        required_inputs:
-        - package_root
-        - central_executor_route_map
-        produced_outputs:
-        - release_artifact_integrity_result
-        - release_artifact_integrity_report
-        allowed_write_paths:
-        - .ai/validation/**
-        - .ai/reports/**
-        required_artifacts: []
-        lifecycle_hooks:
-        - before_mission_start
-        - before_mission_complete
-        failure_behavior: block
-        consumers:
-        - executors
-        - certification
-        - reports
-        executor_type: validation
     compiler:
       compile_authority_topology:
         description: Compile distributed ownership declarations into an authority
