@@ -2343,6 +2343,35 @@ sections:
     lifecycle: generated_validation_output
     write_mode: single_writer_unless_append_or_aggregate_declared
     required: context_dependent
+  - artifact_id: ai_release_manifest_yaml
+    path: .ai/release/release-manifest.yaml
+    artifact_type: runtime_artifact
+    schema: release/conventions.release-manifest-schema.yaml
+    producer: release_manifest_generator
+    producer_routes:
+    - generate_release_manifest
+    consumers:
+    - release/conventions.release-artifact-integrity.yaml
+    - reports/conventions.evidence-manifest.yaml
+    - certification/conventions.dry-run-certification.yaml
+    scope: package_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: after_release_manifest_generation
+  - artifact_id: ai_release_outputs_glob
+    path: .ai/release/**
+    artifact_type: runtime_artifact_glob
+    schema: release_runtime_outputs
+    producer: release_executor_routes
+    producer_routes:
+    - generate_release_manifest
+    consumers:
+    - release/conventions.release-artifact-integrity.yaml
+    - reports/conventions.evidence-manifest.yaml
+    scope: package_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer_unless_append_or_aggregate_declared
+    required: context_dependent
   runtime_artifact_enforcement_model:
     route_backed_generation: runtime artifacts must be produced by declared executor
       routes or explicitly marked as runtime-context generated

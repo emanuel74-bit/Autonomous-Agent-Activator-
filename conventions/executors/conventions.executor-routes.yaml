@@ -949,6 +949,29 @@ sections:
         - prompts
         executor_type: compiler
     generator:
+      generate_release_manifest:
+        description: Generate a deterministic hash-linked release file manifest from
+          an explicit release artifact directory and package manifest.
+        script: scripts/generate-release-manifest.ts
+        required_inputs:
+        - release_artifact_root
+        - package_manifest
+        produced_outputs:
+        - release_manifest
+        allowed_write_paths:
+        - .ai/release/**
+        - .ai/validation/**
+        required_artifacts:
+        - package_manifest
+        lifecycle_hooks:
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - release
+        - reports
+        - certification
+        executor_type: generator
       generate_phase_bundle:
         description: Generate minimal phase context bundle from active mission, phase
           contract, owner agent, executor routes, and relevant convention slices.
