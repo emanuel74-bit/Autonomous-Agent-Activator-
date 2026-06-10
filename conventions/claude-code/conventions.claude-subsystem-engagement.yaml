@@ -117,6 +117,7 @@ sections:
       - run_dry_run_certification
       - validate_runtime_bootstrap
       - validate_release_artifact
+      - validate_release_package
       - validate_production_enforcement
       agents:
       - behavior_agent
@@ -149,6 +150,7 @@ sections:
       - .ai/reports/dry-run-certification-report.yaml
       - .ai/reports/runtime-bootstrap-report.yaml
       - .ai/reports/release-artifact-integrity-report.yaml
+      - .ai/reports/release-package-report.yaml
       - .ai/reports/production-enforcement-policy-report.yaml
     architecture_design:
       subsystems:
@@ -288,6 +290,7 @@ sections:
       - run_dry_run_certification
       - validate_runtime_bootstrap
       - validate_release_artifact
+      - validate_release_package
       - validate_production_enforcement
       agents:
       - validation_agent
@@ -309,6 +312,7 @@ sections:
       - .ai/reports/dry-run-certification-report.yaml
       - .ai/reports/runtime-bootstrap-report.yaml
       - .ai/reports/release-artifact-integrity-report.yaml
+      - .ai/reports/release-package-report.yaml
       - .ai/reports/production-enforcement-policy-report.yaml
     claude_native_runtime:
       subsystems:

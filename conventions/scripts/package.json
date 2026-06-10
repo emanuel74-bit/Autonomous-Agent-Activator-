@@ -58,7 +58,8 @@
     "validate:release-artifact": "tsx validate-release-artifact.ts",
     "validate:runtime-bootstrap": "tsx validate-runtime-bootstrap.ts",
     "validate:production-enforcement": "tsx validate-production-enforcement.ts",
-    "executor:hook": "tsx run-executor-route.ts"
+    "executor:hook": "tsx run-executor-route.ts",
+    "validate:release-package": "tsx validate-release-package.ts"
   },
   "dependencies": {
     "yaml": "^2.4.5"

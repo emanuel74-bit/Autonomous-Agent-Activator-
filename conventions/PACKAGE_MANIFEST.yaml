@@ -1,12 +1,21 @@
 package_manifest:
   generated_for: Autonomous Agent Activator conventions system
-  milestone: phase_20_dry_run_certification_complete
-  yaml_file_count: 186
-  typescript_script_file_count: 53
+  milestone: phase_6_release_package_manifest_hardening
+  yaml_file_count: 191
+  typescript_script_file_count: 57
   json_file_count: 2
-  total_file_count: 242
+  total_file_count: 251
   root_folder: conventions/
-  latest_package: conventions_dry_run_completion_marker_generic_rename.zip
+  latest_package: AAA_release_package_hardening_phase6_step1.zip
+  release_package_hardening:
+    release_package_policy: release/conventions.release-package-manifest.yaml
+    validator_route: validate_release_package
+    rollout_mode: warn_for_existing_candidate_residue
+    clean_manifest_excludes:
+    - .ai/**
+    - scripts/node_modules/**
+    - scripts/.tmp-*
+    - scripts/package-lock.json
   dry_run_certification_completion:
     required_dry_run_scenario_count: 8
     registered_fixture_count: 8
@@ -14,13 +23,16 @@ package_manifest:
     completion_marker: .ai/certification/dry-run-certification-completion.yaml generated_during_validation_excluded_from_package
   notes:
   - scripts/ is implementation-only, not a convention subsystem
-  - no package-lock.json included
-  - no node_modules included
-  - no generated .ai artifacts included
-  - Phase 20 completes evidence-backed dry-run certification for all declared required
-    scenarios
-  - Claude hidden project files are not included in this ZIP package surface; claude-code
-    convention YAML files remain packaged
+  - no package-lock.json included in the clean source manifest
+  - no node_modules included in the clean source manifest
+  - no generated .ai artifacts included in the clean source manifest
+  - release package validation is route-backed by validate_release_package
+  - existing candidate residue is reported in warn mode until the packaging pipeline
+    is cleaned
+  - Phase 20 completed evidence-backed dry-run certification for all declared required
+    scenarios before this hardening pass
+  - Claude hidden project files are not included in this conventions-root manifest;
+    claude-code convention YAML files remain packaged
   files:
   - PACKAGE_MANIFEST.yaml
   - README.md
@@ -152,6 +164,7 @@ package_manifest:
   - planning/conventions.planning.yaml
   - planning/conventions.scope.yaml
   - policy/conventions.mission-mode-policy.yaml
+  - policy/conventions.production-enforcement-policy.yaml
   - prompts/conventions.prompt-contract-standardization.yaml
   - refactoring/conventions.behavior-preservation.yaml
   - refactoring/conventions.refactor-classification.yaml
@@ -160,6 +173,8 @@ package_manifest:
   - refactoring/conventions.refactor-taxonomy.yaml
   - refactoring/conventions.refactor-validation.yaml
   - refactoring/conventions.refactoring.yaml
+  - release/conventions.release-artifact-integrity.yaml
+  - release/conventions.release-package-manifest.yaml
   - reports/conventions.evidence-manifest.yaml
   - reports/conventions.report-artifacts.yaml
   - reports/conventions.report-claim-schema.yaml
@@ -191,6 +206,7 @@ package_manifest:
   - roles/conventions.role-resolution.yaml
   - roles/conventions.role-taxonomy.yaml
   - roles/conventions.roles.yaml
+  - runtime/conventions.runtime-bootstrap.yaml
   - scoring/conventions.score-decision-contract.yaml
   - scripts/advance-mission.ts
   - scripts/analyze-architecture-quality.ts
@@ -208,6 +224,7 @@ package_manifest:
   - scripts/compile-authority-topology.ts
   - scripts/compile-context-bundle.ts
   - scripts/compile-runtime-artifact-topology.ts
+  - scripts/conventions.scripts.yaml
   - scripts/create-revision-task.ts
   - scripts/evaluate-score-decision.ts
   - scripts/generate-claude-execution-plan.ts
@@ -236,12 +253,16 @@ package_manifest:
   - scripts/validate-handoff.ts
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
+  - scripts/validate-production-enforcement.ts
   - scripts/validate-references.ts
+  - scripts/validate-release-artifact.ts
+  - scripts/validate-release-package.ts
   - scripts/validate-report-evidence.ts
   - scripts/validate-revision-task.ts
   - scripts/validate-route-invocation.ts
   - scripts/validate-route-output.ts
   - scripts/validate-runtime-artifacts.ts
+  - scripts/validate-runtime-bootstrap.ts
   - scripts/validate-runtime-telemetry.ts
   - scripts/validate-semantic-completeness.ts
   - scripts/validate-transition-legality.ts
@@ -264,76 +285,3 @@ package_manifest:
   - triggers/conventions.trigger-validation.yaml
   - triggers/conventions.triggers.yaml
   - validation/conventions.validation-result-contract.yaml
-  typescript_scripts:
-  - scripts/advance-mission.ts
-  - scripts/analyze-architecture-quality.ts
-  - scripts/analyze-global-normalization.ts
-  - scripts/analyze-nestjs-source.ts
-  - scripts/analyze-prompt-contracts.ts
-  - scripts/analyze-revision-loop.ts
-  - scripts/analyze-safe-structure-change.ts
-  - scripts/analyze-typescript-source.ts
-  - scripts/collect-evidence.ts
-  - scripts/collect-phase-report.ts
-  - scripts/collect-runtime-telemetry.ts
-  - scripts/collect-source-artifacts.ts
-  - scripts/compile-adapter-topology.ts
-  - scripts/compile-authority-topology.ts
-  - scripts/compile-context-bundle.ts
-  - scripts/compile-runtime-artifact-topology.ts
-  - scripts/create-revision-task.ts
-  - scripts/evaluate-score-decision.ts
-  - scripts/generate-claude-execution-plan.ts
-  - scripts/generate-final-mission-report.ts
-  - scripts/generate-mission-bundle.ts
-  - scripts/generate-phase-bundle.ts
-  - scripts/initialize-mission.ts
-  - scripts/inspect-mission-state.ts
-  - scripts/invoke-route.ts
-  - scripts/lib/common.ts
-  - scripts/mission-controller-common.ts
-  - scripts/prepare-agent-handoff.ts
-  - scripts/resolve-mission-mode-policy.ts
-  - scripts/resume-mission.ts
-  - scripts/run-dry-run-certification.ts
-  - scripts/run-executor-route.ts
-  - scripts/run-gate-check.ts
-  - scripts/validate-authority-topology.ts
-  - scripts/validate-changed-files.ts
-  - scripts/validate-claude-execution-plan.ts
-  - scripts/validate-claude-native-integration.ts
-  - scripts/validate-executor-routes.ts
-  - scripts/validate-gate-result.ts
-  - scripts/validate-handoff.ts
-  - scripts/validate-phase-bundle.ts
-  - scripts/validate-phase-output.ts
-  - scripts/validate-references.ts
-  - scripts/validate-report-evidence.ts
-  - scripts/validate-revision-task.ts
-  - scripts/validate-route-invocation.ts
-  - scripts/validate-route-output.ts
-  - scripts/validate-runtime-artifacts.ts
-  - scripts/validate-runtime-telemetry.ts
-  - scripts/validate-semantic-completeness.ts
-  - scripts/validate-transition-legality.ts
-  - scripts/validate-validation-result.ts
-  - scripts/verify-scripts.ts
-  dry_run_fixture_files:
-  - certification/fixtures/bugfix.validation-only.fixture.yaml
-  - certification/fixtures/final-report.validation-only.fixture.yaml
-  - certification/fixtures/gate-block.validation-only.fixture.yaml
-  - certification/fixtures/illegal-transition-rejection.validation-only.fixture.yaml
-  - certification/fixtures/refactor.validation-only.fixture.yaml
-  - certification/fixtures/resume-after-shutdown.validation-only.fixture.yaml
-  - certification/fixtures/revision-loop.validation-only.fixture.yaml
-  - certification/fixtures/small-feature.validation-only.fixture.yaml
-  claude_code_convention_files:
-  - claude-code/conventions.claude-agent-activation-map.yaml
-  - claude-code/conventions.claude-code.yaml
-  - claude-code/conventions.claude-execution-harness.yaml
-  - claude-code/conventions.claude-native-integration.yaml
-  - claude-code/conventions.claude-native-workflow-engine.yaml
-  - claude-code/conventions.claude-project-files.yaml
-  - claude-code/conventions.claude-route-invocation.yaml
-  - claude-code/conventions.claude-stop-conditions.yaml
-  - claude-code/conventions.claude-subsystem-engagement.yaml
