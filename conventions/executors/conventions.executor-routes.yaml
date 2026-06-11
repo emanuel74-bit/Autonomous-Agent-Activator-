@@ -577,6 +577,34 @@ sections:
         - executors
         - reports
         executor_type: validation
+      validate_enforcement_policy:
+        description: Validate the universal enforcement policy and a resolved enforcement
+          artifact, failing closed on unknown subjects, precedence errors, invalid
+          certification state, or hash mismatch.
+        script: scripts/validate-enforcement-policy.ts
+        required_inputs:
+        - resolved_enforcement_policy
+        - universal_enforcement_policy
+        produced_outputs:
+        - enforcement_policy_validation
+        allowed_write_paths:
+        - .ai/policy/**
+        - .ai/validation/**
+        required_artifacts:
+        - resolved_enforcement_policy
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - policy
+        - executors
+        - validation
+        - certification
+        - reports
+        executor_type: validation
       validate_validation_result:
         description: Validate and normalize validator output against the universal
           validation result contract while preserving existing validator pass/fail
@@ -853,6 +881,33 @@ sections:
         - refactoring
         - source
         - validation
+        - reports
+        executor_type: compiler
+      resolve_enforcement_policy:
+        description: Resolve the strongest applicable universal enforcement level,
+          fail-closed invariants, and certification prerequisites without changing
+          existing subsystem consumer behavior.
+        script: scripts/resolve-enforcement-policy.ts
+        required_inputs:
+        - enforcement_subject
+        - universal_enforcement_policy
+        produced_outputs:
+        - resolved_enforcement_policy
+        allowed_write_paths:
+        - .ai/policy/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - before_phase_start
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - policy
+        - executors
+        - validation
+        - certification
         - reports
         executor_type: compiler
       resolve_mission_mode_policy:

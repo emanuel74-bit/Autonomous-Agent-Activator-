@@ -1,0 +1,223 @@
+version: '1.0'
+file:
+  name: conventions.enforcement-policy.yaml
+  path: policy/conventions.enforcement-policy.yaml
+  role: universal_production_enforcement_policy
+  executability: policy_contract
+purpose: Define the single enforcement vocabulary, precedence rules, subject registry, and fail-closed invariants used to resolve observe, warn, enforce, and certify behavior across the runtime.
+ownership:
+  owns:
+  - universal_enforcement_level_vocabulary
+  - enforcement_policy_precedence
+  - enforcement_subject_registry
+  - invariant_fail_closed_conditions
+  - certification_authorization_policy
+  does_not_own:
+  - subsystem_specific_validation_rules
+  - mission_state_transition_authority
+  - validation_result_shape
+  - evidence_strength_calculation
+  - certification_execution
+activation:
+  mode: before_enforcement_sensitive_route
+  activates_when:
+  - enforcement_policy_resolution_requested
+  - enforcement_sensitive_route_requested
+  - production_mode_decision_required
+  - certification_decision_required
+  skips_when: []
+inputs:
+  required:
+  - enforcement_subject
+  optional:
+  - requested_enforcement_level
+  - mission_enforcement_level
+  - subject_minimum_level
+  - invariant_failure_codes
+  - certification_authorization
+  - certification_evidence
+outputs:
+  produces:
+  - enforcement_policy_requirements
+  - canonical_enforcement_level
+  - enforcement_resolution_inputs
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - validation/conventions.validation-result-contract.yaml
+  optional_files:
+  - validation/conventions.enforcement-resolution-schema.yaml
+  - policy/conventions.mission-mode-policy.yaml
+  - certification/conventions.dry-run-certification.yaml
+sections:
+  rollout:
+    migration_stage: central_policy_foundation
+    consumer_behavior_change_enabled: false
+    current_subsystem_behavior_preserved_until_route_migration: true
+    canonical_policy_required_for_new_enforcement_consumers: true
+  enforcement_level_vocabulary:
+    order:
+    - observe
+    - warn
+    - enforce
+    - certify
+    levels:
+      observe:
+        rank: 10
+        policy_findings_recorded: true
+        policy_findings_blocking: false
+        invariant_fail_closed_conditions_blocking: true
+        certification_claim_allowed: false
+      warn:
+        rank: 20
+        policy_findings_recorded: true
+        warnings_required: true
+        policy_findings_blocking: false
+        invariant_fail_closed_conditions_blocking: true
+        certification_claim_allowed: false
+      enforce:
+        rank: 30
+        policy_findings_recorded: true
+        configured_blocking_findings_blocking: true
+        invariant_fail_closed_conditions_blocking: true
+        certification_claim_allowed: false
+      certify:
+        rank: 40
+        policy_findings_recorded: true
+        configured_blocking_findings_blocking: true
+        invariant_fail_closed_conditions_blocking: true
+        certification_authorization_required: true
+        certification_evidence_required: true
+        unresolved_warning_acceptance_forbidden: true
+        certification_claim_allowed: true
+  compatibility_input_normalization:
+    mappings:
+      none: observe
+      disabled: observe
+      observe_only: observe
+      normalize_observe: observe
+      controlled: enforce
+      controlled_enforce: enforce
+    unknown_input_behavior: fail_closed
+    normalized_aliases_are_output_forbidden: true
+  precedence:
+    selection_rule: strongest_applicable_level_wins
+    ordered_sources:
+    - invariant_fail_closed_override
+    - subject_minimum_level
+    - mission_enforcement_level
+    - requested_enforcement_level
+    - subject_default_level
+    downgrade_from_stronger_source_forbidden: true
+    missing_optional_source_behavior: ignore_source
+    unknown_source_level_behavior: fail_closed
+    certify_without_authorization_behavior: block_without_downgrade
+  invariant_fail_closed_conditions:
+  - code: unknown_route_id
+    reason: Executor routing cannot continue without a declared route.
+  - code: malformed_route_output
+    reason: Route consumers cannot trust malformed output.
+  - code: missing_mission_id
+    reason: Mission-scoped mutation requires a mission identity.
+  - code: manually_fabricated_transition_artifact
+    reason: Transition artifacts require script-owned provenance.
+  - code: corrupted_mission_state
+    reason: Mission state integrity is required before controller action.
+  - code: invalid_schema_shape
+    reason: Invalid schema shape cannot enter runtime consumption.
+  enforcement_subject_registry:
+    release_artifact:
+      authority: release/conventions.release-artifact-integrity.yaml
+      default_level: observe
+    runtime_environment:
+      authority: runtime/conventions.runtime-environment.yaml
+      default_level: observe
+    route_invocation_output:
+      authority: executors/conventions.executor-contract.yaml
+      default_level: observe
+    mission_transition:
+      authority: transitions/conventions.transition-legality-graph.yaml
+      default_level: observe
+    gate:
+      authority: gates/conventions.gates.yaml
+      default_level: observe
+    handoff:
+      authority: handoffs/conventions.handoff-validation.yaml
+      default_level: observe
+    validation_result:
+      authority: validation/conventions.validation-result-contract.yaml
+      default_level: observe
+    score_decision:
+      authority: scoring/conventions.score-decision-contract.yaml
+      default_level: observe
+    evidence_manifest:
+      authority: reports/conventions.evidence-manifest.yaml
+      default_level: observe
+    report_claim:
+      authority: reports/conventions.report-claim-schema.yaml
+      default_level: observe
+    revision_loop:
+      authority: revisions/conventions.revision-loop-control.yaml
+      default_level: observe
+    context_bundle:
+      authority: context/conventions.retrieval-context-economy.yaml
+      default_level: observe
+    telemetry_replay:
+      authority: telemetry/conventions.runtime-telemetry.yaml
+      default_level: observe
+    dry_run_certification:
+      authority: certification/conventions.dry-run-certification.yaml
+      default_level: observe
+  certification_authorization:
+    required_subject_level: certify
+    authorization_sources:
+    - declared_certification_route
+    - approved_certification_policy
+    required_evidence:
+    - enforcement_policy_validation
+    - subject_validation_results
+    - evidence_manifest
+    - certification_execution_result
+    claude_or_agent_self_certification_forbidden: true
+    missing_authorization_behavior: block
+    missing_evidence_behavior: block
+  resolution_decision_semantics:
+    observe:
+      decision: observe_only
+      blocking: invariant_fail_closed_conditions_only
+    warn:
+      decision: warn_only
+      blocking: invariant_fail_closed_conditions_only
+    enforce:
+      decision: enforce
+      blocking: invariant_or_configured_blocking_finding
+    certify:
+      decision: certify
+      blocking: invariant_configured_finding_or_certification_prerequisite_failure
+validation:
+  required_checks:
+  - id: ENFORCEMENT-POLICY-CHECK-001
+    check: enforcement_levels_are_complete_and_strictly_ordered
+  - id: ENFORCEMENT-POLICY-CHECK-002
+    check: every_enforcement_subject_has_one_existing_authority
+  - id: ENFORCEMENT-POLICY-CHECK-003
+    check: precedence_forbids_downgrading_stronger_sources
+  - id: ENFORCEMENT-POLICY-CHECK-004
+    check: certification_requires_route_authorization_and_evidence
+  fail_conditions:
+  - id: ENFORCEMENT-POLICY-001
+    condition: unknown_enforcement_level
+    message: Enforcement policy contains an unknown canonical level.
+    severity: error
+  - id: ENFORCEMENT-POLICY-002
+    condition: enforcement_subject_authority_missing_or_duplicated
+    message: Enforcement subject must resolve to one existing subsystem authority.
+    severity: error
+  - id: ENFORCEMENT-POLICY-003
+    condition: requested_level_weakens_stronger_applicable_level
+    message: Enforcement resolution cannot weaken a stronger applicable source.
+    severity: error
+  - id: ENFORCEMENT-POLICY-004
+    condition: certification_requested_without_authorization_or_evidence
+    message: Certification requires declared route authorization and complete evidence.
+    severity: critical

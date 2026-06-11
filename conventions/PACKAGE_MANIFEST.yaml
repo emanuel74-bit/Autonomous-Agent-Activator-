@@ -1,10 +1,10 @@
 package_manifest:
   generated_for: Autonomous Agent Activator conventions system
   milestone: phase_20_dry_run_certification_complete
-  yaml_file_count: 195
-  typescript_script_file_count: 59
+  yaml_file_count: 197
+  typescript_script_file_count: 61
   json_file_count: 3
-  total_file_count: 259
+  total_file_count: 263
   root_folder: conventions/
   latest_package: conventions_dry_run_completion_marker_generic_rename.zip
   dry_run_certification_completion:
@@ -151,6 +151,7 @@ package_manifest:
   - planning/conventions.local-alignment.yaml
   - planning/conventions.planning.yaml
   - planning/conventions.scope.yaml
+  - policy/conventions.enforcement-policy.yaml
   - policy/conventions.mission-mode-policy.yaml
   - prompts/conventions.prompt-contract-standardization.yaml
   - refactoring/conventions.behavior-preservation.yaml
@@ -235,6 +236,7 @@ package_manifest:
   - scripts/package.json
   - scripts/package-lock.json
   - scripts/prepare-agent-handoff.ts
+  - scripts/resolve-enforcement-policy.ts
   - scripts/resolve-mission-mode-policy.ts
   - scripts/resume-mission.ts
   - scripts/run-dry-run-certification.ts
@@ -245,6 +247,7 @@ package_manifest:
   - scripts/validate-changed-files.ts
   - scripts/validate-claude-execution-plan.ts
   - scripts/validate-claude-native-integration.ts
+  - scripts/validate-enforcement-policy.ts
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts
@@ -280,6 +283,7 @@ package_manifest:
   - triggers/conventions.trigger-taxonomy.yaml
   - triggers/conventions.trigger-validation.yaml
   - triggers/conventions.triggers.yaml
+  - validation/conventions.enforcement-resolution-schema.yaml
   - validation/conventions.validation-result-contract.yaml
   typescript_scripts:
   - scripts/advance-mission.ts
@@ -312,6 +316,7 @@ package_manifest:
   - scripts/lib/common.ts
   - scripts/mission-controller-common.ts
   - scripts/prepare-agent-handoff.ts
+  - scripts/resolve-enforcement-policy.ts
   - scripts/resolve-mission-mode-policy.ts
   - scripts/resume-mission.ts
   - scripts/run-dry-run-certification.ts
@@ -321,6 +326,7 @@ package_manifest:
   - scripts/validate-changed-files.ts
   - scripts/validate-claude-execution-plan.ts
   - scripts/validate-claude-native-integration.ts
+  - scripts/validate-enforcement-policy.ts
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts

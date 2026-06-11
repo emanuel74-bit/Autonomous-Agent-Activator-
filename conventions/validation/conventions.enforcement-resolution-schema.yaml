@@ -1,0 +1,174 @@
+version: '1.0'
+file:
+  name: conventions.enforcement-resolution-schema.yaml
+  path: validation/conventions.enforcement-resolution-schema.yaml
+  role: universal_enforcement_resolution_schema
+  executability: schema
+purpose: Define the deterministic resolved enforcement policy artifact consumed by enforcement-sensitive routes and later production certification.
+ownership:
+  owns:
+  - enforcement_resolution_artifact_schema
+  - enforcement_resolution_decision_enum
+  - enforcement_resolution_provenance_contract
+  - enforcement_resolution_hash_contract
+  does_not_own:
+  - enforcement_level_vocabulary
+  - enforcement_subject_defaults
+  - subsystem_specific_findings
+  - mission_transition_decisions
+  - certification_execution
+activation:
+  mode: on_enforcement_policy_resolution
+  activates_when:
+  - enforcement_policy_resolved
+  - enforcement_resolution_validated
+  skips_when:
+  - no_enforcement_sensitive_route
+inputs:
+  required:
+  - enforcement_policy
+  - enforcement_subject
+  optional:
+  - requested_enforcement_level
+  - mission_enforcement_level
+  - subject_minimum_level
+  - invariant_failure_codes
+  - certification_authorization
+  - certification_evidence
+outputs:
+  produces:
+  - resolved_enforcement_policy
+  - enforcement_policy_validation_result
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - policy/conventions.enforcement-policy.yaml
+  - validation/conventions.validation-result-contract.yaml
+  optional_files: []
+sections:
+  resolved_enforcement_policy_schema:
+    artifact: resolved_enforcement_policy
+    schema_version: '1.0'
+    required_fields:
+    - artifact
+    - schema_version
+    - generated_by
+    - route_id
+    - policy_version
+    - subject
+    - subject_authority
+    - requested_level
+    - resolved_level
+    - level_sources
+    - decision
+    - blocking
+    - invariant_fail_closed
+    - certification
+    - reasons
+    - evidence
+    - input_hash
+    - output_hash
+    optional_fields:
+    - mission_id
+    - phase_id
+    - subject_minimum_level
+    - mission_enforcement_level
+  field_contracts:
+    subject:
+      type: string
+      source: policy_enforcement_subject_registry
+    requested_level:
+      type: canonical_enforcement_level_or_null
+    resolved_level:
+      type: canonical_enforcement_level
+      allowed_values:
+      - observe
+      - warn
+      - enforce
+      - certify
+    level_sources:
+      type: ordered_list
+      entry_required_fields:
+      - source
+      - supplied_value
+      - normalized_level
+      - rank
+      - selected
+    decision:
+      allowed_values:
+      - observe_only
+      - warn_only
+      - enforce
+      - certify
+      - blocked
+    blocking:
+      type: boolean
+    invariant_fail_closed:
+      required_fields:
+      - active
+      - codes
+    certification:
+      required_fields:
+      - requested
+      - authorized
+      - evidence_complete
+      - claim_allowed
+    reasons:
+      type: ordered_string_list
+    evidence:
+      type: ordered_evidence_reference_list
+    input_hash:
+      format: lowercase_sha256
+    output_hash:
+      format: lowercase_sha256
+  consistency_rules:
+  - id: ENFORCEMENT-RESOLUTION-CONSISTENCY-001
+    rule: resolved_level must equal the strongest normalized level in level_sources.
+  - id: ENFORCEMENT-RESOLUTION-CONSISTENCY-002
+    rule: invariant_fail_closed.active true requires blocking true and decision blocked.
+  - id: ENFORCEMENT-RESOLUTION-CONSISTENCY-003
+    rule: resolved_level certify requires certification requested, authorized, evidence_complete, and claim_allowed all true.
+  - id: ENFORCEMENT-RESOLUTION-CONSISTENCY-004
+    rule: output_hash must cover every field except output_hash using canonical key ordering.
+  - id: ENFORCEMENT-RESOLUTION-CONSISTENCY-005
+    rule: legacy enforcement aliases are forbidden in resolved_level and normalized output fields.
+  validation_result_compatibility:
+    required_validation_contract: validation/conventions.validation-result-contract.yaml
+    validation_route_id: validate_enforcement_policy
+    malformed_resolution_behavior: fail_closed
+    unknown_subject_behavior: fail_closed
+    unknown_level_behavior: fail_closed
+    hash_mismatch_behavior: fail_closed
+validation:
+  required_checks:
+  - id: ENFORCEMENT-RESOLUTION-CHECK-001
+    check: required_fields_are_present
+  - id: ENFORCEMENT-RESOLUTION-CHECK-002
+    check: resolved_level_matches_strongest_source
+  - id: ENFORCEMENT-RESOLUTION-CHECK-003
+    check: blocking_and_decision_match_invariant_state
+  - id: ENFORCEMENT-RESOLUTION-CHECK-004
+    check: certification_fields_are_complete_when_certify_selected
+  - id: ENFORCEMENT-RESOLUTION-CHECK-005
+    check: input_and_output_hashes_are_valid
+  fail_conditions:
+  - id: ENFORCEMENT-RESOLUTION-001
+    condition: required_resolution_field_missing
+    message: Resolved enforcement policy is missing a required field.
+    severity: error
+  - id: ENFORCEMENT-RESOLUTION-002
+    condition: resolved_level_does_not_match_strongest_source
+    message: Resolved enforcement level does not match policy precedence.
+    severity: error
+  - id: ENFORCEMENT-RESOLUTION-003
+    condition: invariant_failure_is_non_blocking
+    message: Invariant fail-closed condition must produce a blocking decision.
+    severity: critical
+  - id: ENFORCEMENT-RESOLUTION-004
+    condition: certification_fields_incomplete
+    message: Certification resolution lacks authorization or required evidence.
+    severity: critical
+  - id: ENFORCEMENT-RESOLUTION-005
+    condition: enforcement_resolution_hash_mismatch
+    message: Enforcement resolution hash does not match canonical content.
+    severity: error

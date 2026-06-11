@@ -1964,13 +1964,49 @@ sections:
     schema: declared_by_policy_runtime_artifact_registry_extension
     producer: executor_route_allowed_write_path
     producer_routes:
+    - resolve_enforcement_policy
     - resolve_mission_mode_policy
+    - validate_enforcement_policy
     consumers:
+    - policy/conventions.enforcement-policy.yaml
     - policy/conventions.mission-mode-policy.yaml
     - reports/conventions.reports.yaml
     scope: mission_runtime
     lifecycle: generated_runtime_output
     write_mode: single_writer_unless_append_or_aggregate_declared
+    required: context_dependent
+  - artifact_id: ai_policy_enforcement_policy_yaml
+    path: .ai/policy/enforcement-policy.yaml
+    artifact_type: runtime_artifact
+    schema: validation/conventions.enforcement-resolution-schema.yaml
+    producer: resolve_enforcement_policy_route
+    producer_routes:
+    - resolve_enforcement_policy
+    consumers:
+    - policy/conventions.enforcement-policy.yaml
+    - executors/conventions.executor-contract.yaml
+    - validation/conventions.validation-result-contract.yaml
+    - certification/conventions.dry-run-certification.yaml
+    - reports/conventions.report-evidence.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: context_dependent
+  - artifact_id: ai_policy_enforcement_policy_validation_yaml
+    path: .ai/policy/enforcement-policy-validation.yaml
+    artifact_type: runtime_artifact
+    schema: enforcement_policy_validation_result
+    producer: validate_enforcement_policy_route
+    producer_routes:
+    - validate_enforcement_policy
+    consumers:
+    - policy/conventions.enforcement-policy.yaml
+    - validation/conventions.validation-result-contract.yaml
+    - certification/conventions.dry-run-certification.yaml
+    - reports/conventions.report-evidence.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
     required: context_dependent
   - artifact_id: ai_policy_mission_mode_policy_yaml
     path: .ai/policy/mission-mode-policy.yaml
