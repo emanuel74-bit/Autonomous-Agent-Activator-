@@ -115,6 +115,7 @@ sections:
       - run_dry_run_certification
       - generate_release_manifest
       - validate_release_artifact
+      - compare_release_manifest
       agents:
       - behavior_agent
       - reconnaissance_agent
@@ -146,6 +147,7 @@ sections:
       - .ai/reports/dry-run-certification-report.yaml
       - .ai/release/release-manifest.yaml
       - .ai/release/release-validation-result.yaml
+      - .ai/release/release-manifest-comparison.yaml
     architecture_design:
       subsystems:
       - architecture

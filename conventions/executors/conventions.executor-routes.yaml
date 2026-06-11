@@ -459,6 +459,30 @@ sections:
         - reports
         - certification
         executor_type: validation
+      compare_release_manifest:
+        description: Compare current and prior generated release manifests deterministically,
+          fail closed on malformed inputs, and report release differences without
+          enforcing them during observe/warn rollout.
+        script: scripts/compare-release-manifest.ts
+        required_inputs:
+        - current_release_manifest
+        - prior_release_manifest
+        produced_outputs:
+        - release_manifest_comparison_result
+        allowed_write_paths:
+        - .ai/release/**
+        - .ai/validation/**
+        required_artifacts:
+        - release_manifest
+        lifecycle_hooks:
+        - after_file_change
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - release
+        - reports
+        - certification
+        executor_type: validation
       validate_claude_execution_plan:
         description: Validate the generated Claude Code execution plan before Claude
           Code runs a mission or phase.
