@@ -633,6 +633,31 @@ sections:
         - missions
         - multi-agent
         executor_type: validation
+      validate_mission_event:
+        description: Validate a state-hash-bound mission event envelope before mission-controller
+          mutation or after journal/checkpoint application.
+        script: scripts/validate-mission-event.ts
+        required_inputs:
+        - mission_event
+        - mission_event_contract
+        - mission_state
+        produced_outputs:
+        - mission_event_validation_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts:
+        - mission_state
+        lifecycle_hooks:
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - missions
+        - executors
+        - multi-agent
+        - claude-code
+        executor_type: validation
       validate_transition_legality:
         description: Validate requested mission phase transition against the transition
           legality graph in observe/warn mode.
@@ -661,6 +686,34 @@ sections:
         - multi-agent
         - claude-code
         - executors
+        executor_type: validation
+      validate_transition_preconditions:
+        description: Validate state-bound transition intent, graph legality, and script-produced
+          gate, handoff, or revision evidence before mission mutation.
+        script: scripts/validate-transition-preconditions.ts
+        required_inputs:
+        - mission_event
+        - mission_state
+        - current_state_hash
+        - transition_legality_graph
+        produced_outputs:
+        - transition_precondition_result
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts:
+        - mission_state
+        - mission_journal
+        - mission_checkpoint
+        lifecycle_hooks:
+        - before_phase_start
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - missions
+        - executors
+        - multi-agent
+        - claude-code
         executor_type: validation
       run_dry_run_certification:
         description: Run adapter-neutral dry-run mission certification checks from
@@ -1489,22 +1542,26 @@ sections:
         - reports
         executor_type: mission_controller
       advance_mission:
-        description: Advance mission state through the route-backed mission controller
-          in observe mode; record proposed transitions before later enforcement phases
-          add legality blocking.
+        description: Apply a validated state-hash-bound mission event through the
+          route-backed controller, evaluating transition legality and preconditions
+          before mutation and recording journal/checkpoint results.
         script: scripts/advance-mission.ts
         required_inputs:
-        - mission_id
+        - mission_event
         - mission_state
-        - transition_request
+        - transition_precondition_contract
+        - transition_legality_graph
         produced_outputs:
         - mission_state
         - mission_controller_event
+        - mission_event_application_result
         allowed_write_paths:
         - .ai/missions/**
         - .ai/validation/**
         required_artifacts:
         - mission_state
+        - mission_journal
+        - mission_checkpoint
         lifecycle_hooks:
         - before_phase_start
         - after_phase_output

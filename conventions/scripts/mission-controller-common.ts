@@ -104,6 +104,25 @@ export function validateMissionJournal(root: string, missionId: string, requireE
         issues.push(issue("error", `MISSION_JOURNAL_${key.toUpperCase()}_INVALID`, `Mission journal line ${index + 1} ${key} must be a non-empty string`, relPath));
       }
     }
+    if (parsed.route_id === "advance_mission") {
+      for (const key of ["event_id", "current_state_hash", "previous_phase", "target_phase"]) {
+        if (typeof parsed[key] !== "string" || !parsed[key].trim()) {
+          issues.push(issue("error", `MISSION_JOURNAL_ADVANCE_${key.toUpperCase()}_INVALID`, `Advance mission journal event ${key} must be a non-empty string`, relPath));
+        }
+      }
+      if (!/^[a-f0-9]{64}$/.test(String(parsed.current_state_hash ?? ""))) {
+        issues.push(issue("error", "MISSION_JOURNAL_ADVANCE_STATE_HASH_INVALID", "Advance mission journal current_state_hash must be lowercase SHA-256", relPath));
+      }
+      if (!isJsonMap(parsed.actor) || typeof parsed.actor.actor_type !== "string" || typeof parsed.actor.actor_id !== "string") {
+        issues.push(issue("error", "MISSION_JOURNAL_ADVANCE_ACTOR_INVALID", "Advance mission journal event actor is invalid", relPath));
+      }
+      if (!Array.isArray(parsed.precondition_results)) {
+        issues.push(issue("error", "MISSION_JOURNAL_ADVANCE_PRECONDITIONS_INVALID", "Advance mission journal precondition_results must be a list", relPath));
+      }
+      if (!isJsonMap(parsed.transition_legality_result) || parsed.transition_legality_result.allowed !== true) {
+        issues.push(issue("error", "MISSION_JOURNAL_ADVANCE_LEGALITY_INVALID", "Appended advance mission journal event must contain a passing transition legality result", relPath));
+      }
+    }
   });
 
   return { issues, eventCount: events.length, lastEvent: events[events.length - 1] };
@@ -157,11 +176,22 @@ export function validateMissionCheckpoint(root: string, missionId: string, state
   if (checkpoint.artifact !== "mission_checkpoint") issues.push(issue("error", "MISSION_CHECKPOINT_ARTIFACT_INVALID", "Mission checkpoint artifact must be mission_checkpoint", relPath));
   if (checkpoint.schema_version !== "1.0") issues.push(issue("error", "MISSION_CHECKPOINT_SCHEMA_VERSION_INVALID", "Mission checkpoint schema_version must be 1.0", relPath));
   if (checkpoint.mission_id !== missionId) issues.push(issue("error", "MISSION_CHECKPOINT_ID_MISMATCH", `Mission checkpoint id ${String(checkpoint.mission_id)} does not match requested ${missionId}`, relPath));
+  if (checkpoint.state_path !== `.ai/missions/${missionId}/mission-state.yaml`) issues.push(issue("error", "MISSION_CHECKPOINT_STATE_PATH_MISMATCH", "Mission checkpoint state_path is invalid", relPath));
+  if (checkpoint.journal_path !== `.ai/missions/${missionId}/mission-journal.ndjson`) issues.push(issue("error", "MISSION_CHECKPOINT_JOURNAL_PATH_MISMATCH", "Mission checkpoint journal_path is invalid", relPath));
   if (typeof checkpoint.journal_event_count !== "number" || checkpoint.journal_event_count !== journal.eventCount) {
     issues.push(issue("error", "MISSION_CHECKPOINT_EVENT_COUNT_MISMATCH", "Mission checkpoint journal_event_count must match journal line count", relPath, { checkpoint: checkpoint.journal_event_count, journal: journal.eventCount }));
   }
   if (state && checkpoint.state_hash !== hashValue(state)) {
     issues.push(issue("error", "MISSION_CHECKPOINT_STATE_HASH_MISMATCH", "Mission checkpoint state_hash must match mission state", relPath));
+  }
+  if (state && checkpoint.current_phase !== state.current_phase) {
+    issues.push(issue("error", "MISSION_CHECKPOINT_CURRENT_PHASE_MISMATCH", "Mission checkpoint current_phase must match mission state", relPath));
+  }
+  if (checkpoint.last_event_sequence !== (journal.lastEvent?.event_sequence ?? null)) {
+    issues.push(issue("error", "MISSION_CHECKPOINT_LAST_EVENT_SEQUENCE_MISMATCH", "Mission checkpoint last_event_sequence must match the journal", relPath));
+  }
+  if (checkpoint.last_event_type !== (journal.lastEvent?.event_type ?? null)) {
+    issues.push(issue("error", "MISSION_CHECKPOINT_LAST_EVENT_TYPE_MISMATCH", "Mission checkpoint last_event_type must match the journal", relPath));
   }
   return issues;
 }
@@ -174,6 +204,7 @@ export function baseMissionState(missionId: string): JsonMap {
   return {
     artifact: "mission_state",
     schema_version: "1.0",
+    state_version: 1,
     mission_id: missionId,
     controller_mode: "observe",
     selected_profile: "unselected",
@@ -197,6 +228,8 @@ export function baseMissionState(missionId: string): JsonMap {
     rerun_requests: [],
     user_approvals: [],
     controller_events: [],
+    last_event_id: null,
+    last_event_type: null,
     created_by: "initialize-mission",
     created_at: nowIso(),
     updated_at: nowIso(),
@@ -248,6 +281,9 @@ export function validateMissionStateShape(state: JsonMap | undefined, missionId:
   }
   if (state.schema_version !== "1.0") {
     issues.push(issue("error", "MISSION_STATE_SCHEMA_VERSION_INVALID", "Mission state schema_version must be 1.0", `.ai/missions/${missionId}/mission-state.yaml`));
+  }
+  if (!Number.isInteger(state.state_version) || state.state_version < 1) {
+    issues.push(issue("error", "MISSION_STATE_VERSION_INVALID", "Mission state state_version must be a positive integer", `.ai/missions/${missionId}/mission-state.yaml`));
   }
   if (state.controller_mode !== "observe") {
     issues.push(issue("warning", "MISSION_CONTROLLER_MODE_UNEXPECTED", `Mission controller mode is ${String(state.controller_mode)}; expected observe during rollout`, `.ai/missions/${missionId}/mission-state.yaml`));
@@ -330,7 +366,11 @@ function observeGateEvidence(root: string, gateId: string, issues: Issue[], reas
   const generatedByValid = gate.generated_by === "run-gate-check";
   const artifactValid = gate.artifact === "gate_result";
   const statusPass = gate.status === "pass";
-  if (!artifactValid || !generatedByValid || !statusPass) {
+  if (!artifactValid || !generatedByValid) {
+    issues.push(issue("critical", "MISSION_TRANSITION_GATE_PROVENANCE_INVALID", `Transition gate evidence ${relPath} is not owned by run-gate-check`, relPath, { gate_id: gateId, artifact: gate.artifact ?? null, generated_by: gate.generated_by ?? null, reason }));
+    return { id: `gate:${gateId}`, evidence_type: "gate_result", required: true, satisfied: false, evidence_path: relPath, reason: "gate_result_provenance_invalid" };
+  }
+  if (!statusPass) {
     issues.push(issue("warning", "MISSION_TRANSITION_GATE_EVIDENCE_NOT_PASSING", `Transition precondition gate evidence ${relPath} is not a script-produced pass result`, relPath, { gate_id: gateId, artifact: gate.artifact ?? null, generated_by: gate.generated_by ?? null, status: gate.status ?? null, reason }));
     return { id: `gate:${gateId}`, evidence_type: "gate_result", required: true, satisfied: false, evidence_path: relPath, reason: "gate_result_not_passing" };
   }
@@ -339,10 +379,15 @@ function observeGateEvidence(root: string, gateId: string, issues: Issue[], reas
 
 function observeLatestHandoffEvidence(root: string, issues: Issue[], previousPhase: string, requestedPhase: string): TransitionPreconditionObservation {
   const dirPath = path.join(root, ".ai", "handoffs");
-  const candidates = listYamlArtifacts(dirPath)
+  const artifactFiles = listYamlArtifacts(dirPath);
+  const candidates = artifactFiles
     .map(filePath => ({ filePath, artifact: readYamlIfPresent(filePath) }))
     .filter(item => item.artifact?.artifact === "agent_handoff_packet" && item.artifact?.generated_by === "prepare-agent-handoff" && item.artifact?.status === "prepared");
   if (candidates.length === 0) {
+    if (artifactFiles.length > 0) {
+      issues.push(issue("critical", "MISSION_TRANSITION_HANDOFF_PROVENANCE_INVALID", `Forward transition from ${previousPhase} to ${requestedPhase} found handoff artifacts without prepare-agent-handoff provenance`, ".ai/handoffs", { previous_phase: previousPhase, requested_phase: requestedPhase }));
+      return { id: "handoff:latest", evidence_type: "handoff_packet", required: true, satisfied: false, evidence_path: null, reason: "handoff_packet_provenance_invalid" };
+    }
     issues.push(issue("warning", "MISSION_TRANSITION_HANDOFF_EVIDENCE_MISSING", `Forward transition from ${previousPhase} to ${requestedPhase} has no observed script-produced handoff packet`, ".ai/handoffs", { previous_phase: previousPhase, requested_phase: requestedPhase }));
     return { id: "handoff:latest", evidence_type: "handoff_packet", required: true, satisfied: false, evidence_path: null, reason: "handoff_packet_missing" };
   }
@@ -352,10 +397,15 @@ function observeLatestHandoffEvidence(root: string, issues: Issue[], previousPha
 
 function observeLatestRevisionEvidence(root: string, issues: Issue[], previousPhase: string, requestedPhase: string): TransitionPreconditionObservation {
   const dirPath = path.join(root, ".ai", "revisions");
-  const candidates = listYamlArtifacts(dirPath)
+  const artifactFiles = listYamlArtifacts(dirPath);
+  const candidates = artifactFiles
     .map(filePath => ({ filePath, artifact: readYamlIfPresent(filePath) }))
     .filter(item => item.artifact?.artifact === "revision_task" && item.artifact?.generated_by === "create-revision-task" && item.artifact?.status === "created");
   if (candidates.length === 0) {
+    if (artifactFiles.length > 0) {
+      issues.push(issue("critical", "MISSION_TRANSITION_REVISION_PROVENANCE_INVALID", `Backward transition from ${previousPhase} to ${requestedPhase} found revision artifacts without create-revision-task provenance`, ".ai/revisions", { previous_phase: previousPhase, requested_phase: requestedPhase }));
+      return { id: "revision:latest", evidence_type: "revision_task", required: true, satisfied: false, evidence_path: null, reason: "revision_task_provenance_invalid" };
+    }
     issues.push(issue("warning", "MISSION_TRANSITION_REVISION_EVIDENCE_MISSING", `Backward/revision transition from ${previousPhase} to ${requestedPhase} has no observed script-produced revision task`, ".ai/revisions", { previous_phase: previousPhase, requested_phase: requestedPhase }));
     return { id: "revision:latest", evidence_type: "revision_task", required: true, satisfied: false, evidence_path: null, reason: "revision_task_missing" };
   }

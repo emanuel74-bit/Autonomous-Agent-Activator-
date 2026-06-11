@@ -36,7 +36,8 @@ dependencies:
   - core/conventions.file-contract.yaml
   - missions/conventions.mission-state.yaml
   - executors/conventions.executor-routes.yaml
-  optional_files: []
+  optional_files:
+  - missions/conventions.mission-event.yaml
 sections:
   mission_journal_schema:
     path_pattern: .ai/missions/{mission_id}/mission-journal.ndjson
@@ -49,13 +50,27 @@ sections:
     - event_sequence
     - state_hash_after
     optional_event_fields:
+    - event_id
+    - actor
+    - current_state_hash
     - previous_event_sequence
     - previous_phase
-    - observed_next_phase
+    - target_phase
+    - transition_intent_reason
+    - precondition_results
+    - transition_legality_result
     - controller_mode
     - enforcement
     - resumed_phase
     - checkpoint_event_count_before_resume
+    advance_event_required_fields:
+    - event_id
+    - actor
+    - current_state_hash
+    - previous_phase
+    - target_phase
+    - precondition_results
+    - transition_legality_result
   mission_checkpoint_schema:
     path_pattern: .ai/missions/{mission_id}/mission-checkpoint.yaml
     required_fields:
@@ -114,6 +129,10 @@ sections:
     - id: MISSION-CHECKPOINT-CONSISTENCY-003
       rule: Inspecting mission state must validate state, journal, and checkpoint together.
       fail_condition: mission_inspection_skipped_journal_or_checkpoint_validation
+    - id: MISSION-CHECKPOINT-CONSISTENCY-004
+      rule: Checkpoint current phase, state and journal paths, and last event identity
+        must match mission state and journal.
+      fail_condition: checkpoint_identity_or_last_event_mismatch
 validation:
   required_checks:
   - id: MISSION-JOURNAL-CHECK-001

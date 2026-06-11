@@ -48,6 +48,7 @@ dependencies:
   - missions/conventions.mission-journal.yaml
   - transitions/conventions.transition-legality-graph.yaml
   optional_files:
+  - missions/conventions.mission-event.yaml
   - triggers/conventions.trigger-taxonomy.yaml
   - revisions/conventions.revision-taxonomy.yaml
   - gates/conventions.gate-taxonomy.yaml
@@ -64,6 +65,9 @@ sections:
     - blocked_items
     - implementation_allowed
     optional_fields:
+    - state_version
+    - last_event_id
+    - last_event_type
     - revision_history
     - rerun_requests
     - user_approvals
@@ -76,6 +80,7 @@ sections:
     - transition_legality_observations
   mission_state_record_shape:
     mission_id: ''
+    state_version: 1
     selected_profile: ''
     current_phase: ''
     implementation_allowed: false
@@ -96,6 +101,8 @@ sections:
     rerun_requests: []
     user_approvals: []
     controller_events: []
+    last_event_id: null
+    last_event_type: null
     mission_journal_ref: .ai/missions/{mission_id}/mission-journal.ndjson
     mission_checkpoint_ref: .ai/missions/{mission_id}/mission-checkpoint.yaml
   mission_state_mutation_policy:
@@ -115,6 +122,10 @@ sections:
       rule: Mission controller state mutations must write a journal event and checkpoint
         in the same route execution.
       fail_condition: state_mutation_without_journal_or_checkpoint
+    - id: MISSION-STATE-MUTATION-ABS-005
+      rule: Mission advancement must consume a validated state-hash-bound mission event;
+        direct phase arguments are forbidden.
+      fail_condition: direct_phase_set_or_requested_phase_used_as_authority
   mission_state_transition_rules:
   - id: MISSION-STATE-TRANSITION-001
     from: mission_created

@@ -25,10 +25,11 @@ activation:
   - mission_controller_evaluates_next_phase
   skips_when:
   - mission_state_missing_or_invalid
-inputs:
+  inputs:
   required:
   - mission_state
-  - requested_next_phase
+  - mission_event
+  - transition_intent
   - transition_legality_graph
   optional:
   - gate_results
@@ -54,8 +55,9 @@ sections:
     illegal_transition_behavior: block_graph_illegal
     evidence_precondition_behavior: warn_only
     enforcement_target_phase: graph_illegal_transitions_now_enforced
-    route_authority: advance_mission evaluates legality before mutating mission state;
-      graph-illegal transitions block mutation while evidence preconditions remain warnings.
+    route_authority: advance_mission consumes a state-hash-bound mission event and
+      evaluates legality before mutating mission state; graph-illegal transitions
+      block mutation while evidence preconditions remain warnings.
     early_blocking_reserved_for:
     - missing_mission_id
     - malformed_mission_state
@@ -205,6 +207,10 @@ sections:
     condition: required_revision_evidence_missing
     severity: warning
     code: MISSION_TRANSITION_REVISION_EVIDENCE_MISSING
+  - id: MISSION-TRANSITION-BLOCK-008
+    condition: gate_handoff_or_revision_evidence_has_invalid_script_provenance
+    severity: critical
+    code: MISSION_TRANSITION_EVIDENCE_PROVENANCE_INVALID
 validation:
   required_checks:
   - id: TRANSITION-GRAPH-CHECK-001

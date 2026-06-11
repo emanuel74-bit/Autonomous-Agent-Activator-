@@ -1,10 +1,10 @@
 package_manifest:
   generated_for: Autonomous Agent Activator conventions system
   milestone: phase_20_dry_run_certification_complete
-  yaml_file_count: 197
-  typescript_script_file_count: 61
+  yaml_file_count: 199
+  typescript_script_file_count: 63
   json_file_count: 3
-  total_file_count: 263
+  total_file_count: 267
   root_folder: conventions/
   latest_package: conventions_dry_run_completion_marker_generic_rename.zip
   dry_run_certification_completion:
@@ -117,6 +117,7 @@ package_manifest:
   - handoffs/conventions.handoff-validation.yaml
   - handoffs/conventions.handoffs.yaml
   - missions/conventions.active-phase-plan.yaml
+  - missions/conventions.mission-event.yaml
   - missions/conventions.mission-journal.yaml
   - missions/conventions.mission-profile-selection.yaml
   - missions/conventions.mission-profile-taxonomy.yaml
@@ -251,6 +252,7 @@ package_manifest:
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts
+  - scripts/validate-mission-event.ts
   - scripts/validate-package-manager-state.ts
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
@@ -265,6 +267,7 @@ package_manifest:
   - scripts/validate-runtime-telemetry.ts
   - scripts/validate-semantic-completeness.ts
   - scripts/validate-transition-legality.ts
+  - scripts/validate-transition-preconditions.ts
   - scripts/validate-validation-result.ts
   - scripts/verify-scripts.ts
   - source/conventions.source-artifact-model.yaml
@@ -277,6 +280,7 @@ package_manifest:
   - testing/conventions.testing-taxonomy.yaml
   - testing/conventions.testing.yaml
   - transitions/conventions.transition-legality-graph.yaml
+  - transitions/conventions.transition-preconditions.yaml
   - triggers/conventions.trigger-blocking-policy.yaml
   - triggers/conventions.trigger-emission-policy.yaml
   - triggers/conventions.trigger-resolution.yaml
@@ -330,6 +334,7 @@ package_manifest:
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts
+  - scripts/validate-mission-event.ts
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
   - scripts/validate-references.ts
@@ -342,6 +347,7 @@ package_manifest:
   - scripts/validate-runtime-telemetry.ts
   - scripts/validate-semantic-completeness.ts
   - scripts/validate-transition-legality.ts
+  - scripts/validate-transition-preconditions.ts
   - scripts/validate-validation-result.ts
   - scripts/verify-scripts.ts
   dry_run_fixture_files:

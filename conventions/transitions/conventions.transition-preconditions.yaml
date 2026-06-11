@@ -1,0 +1,113 @@
+version: '1.0'
+file:
+  name: conventions.transition-preconditions.yaml
+  path: transitions/conventions.transition-preconditions.yaml
+  role: mission_transition_precondition_contract
+  executability: validation_schema
+purpose: Define state-bound transition precondition evaluation before mission-controller mutation while preserving warn-only rollout for missing gate, handoff, and revision evidence.
+ownership:
+  owns:
+  - transition_precondition_result_schema
+  - transition_precondition_state_hash_binding
+  - transition_precondition_rollout_policy
+  does_not_own:
+  - canonical_phase_order
+  - mission_event_shape
+  - gate_handoff_or_revision_generation
+  - mission_state_mutation
+activation:
+  mode: before_mission_transition_mutation
+  activates_when:
+  - mission_transition_event_received
+  skips_when:
+  - mission_state_missing_or_invalid
+inputs:
+  required:
+  - mission_id
+  - current_state_hash
+  - event_type
+  - transition_intent
+  - transition_legality_graph
+  optional:
+  - gate_results
+  - handoff_packets
+  - revision_tasks
+outputs:
+  produces:
+  - transition_precondition_result
+dependencies:
+  required_files:
+  - missions/conventions.mission-state.yaml
+  - missions/conventions.mission-event.yaml
+  - missions/conventions.mission-journal.yaml
+  - transitions/conventions.transition-legality-graph.yaml
+  optional_files:
+  - gates/conventions.gate-validation.yaml
+  - handoffs/conventions.handoff-validation.yaml
+  - revisions/conventions.revision-validation.yaml
+sections:
+  transition_precondition_result_schema:
+    artifact: transition_precondition_result
+    schema_version: '1.0'
+    required_fields:
+    - artifact
+    - schema_version
+    - generated_by
+    - route_id
+    - mission_id
+    - current_state_hash
+    - current_phase
+    - target_phase
+    - event_type
+    - transition_allowed
+    - transition_reason
+    - preconditions
+    - missing_precondition_count
+    - status
+    - blocking
+    - input_hash
+    - output_hash
+  precondition_entry_schema:
+    required_fields:
+    - id
+    - evidence_type
+    - required
+    - satisfied
+    - evidence_path
+    - reason
+  rollout:
+    mode: warn
+    graph_illegal_transition_behavior: block
+    malformed_or_stale_state_behavior: block
+    missing_gate_handoff_revision_evidence_behavior: warn
+    manually_fabricated_transition_evidence_behavior: block_when_detected
+  authority_rules:
+  - id: TRANSITION-PRECONDITION-AUTHORITY-001
+    rule: Evaluation must bind to the current mission state hash.
+  - id: TRANSITION-PRECONDITION-AUTHORITY-002
+    rule: Only script-produced gate, handoff, and revision artifacts may satisfy evidence preconditions.
+  - id: TRANSITION-PRECONDITION-AUTHORITY-003
+    rule: A target phase remains a transition intent until legality and preconditions are evaluated.
+validation:
+  required_checks:
+  - id: TRANSITION-PRECONDITION-CHECK-001
+    check: current_state_hash_matches_mission_state
+  - id: TRANSITION-PRECONDITION-CHECK-002
+    check: transition_legality_is_evaluated
+  - id: TRANSITION-PRECONDITION-CHECK-003
+    check: evidence_preconditions_use_script_provenance
+  - id: TRANSITION-PRECONDITION-CHECK-004
+    check: result_hashes_match_canonical_content
+  fail_conditions:
+  - id: TRANSITION-PRECONDITION-001
+    condition: current_state_hash_missing_or_mismatched
+    message: Transition preconditions must be evaluated against the current mission state.
+    severity: critical
+  - id: TRANSITION-PRECONDITION-002
+    condition: transition_is_graph_illegal
+    message: Graph-illegal transition must block before mutation.
+    severity: error
+  - id: TRANSITION-PRECONDITION-003
+    condition: transition_evidence_provenance_invalid
+    message: Transition evidence must be produced by its declared script route.
+    severity: critical

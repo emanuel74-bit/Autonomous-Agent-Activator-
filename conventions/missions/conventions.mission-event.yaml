@@ -1,0 +1,161 @@
+version: '1.0'
+file:
+  name: conventions.mission-event.yaml
+  path: missions/conventions.mission-event.yaml
+  role: mission_controller_event_contract
+  executability: runtime_schema
+purpose: Define the deterministic event envelope used to request and record mission-controller state transitions without treating a requested phase as mutation authority.
+ownership:
+  owns:
+  - mission_event_envelope
+  - mission_event_stage_semantics
+  - mission_event_state_hash_binding
+  - mission_event_result_binding
+  does_not_own:
+  - transition_legality_rules
+  - transition_precondition_evaluation
+  - mission_state_mutation
+  - journal_append_implementation
+  - checkpoint_generation
+activation:
+  mode: on_mission_controller_event
+  activates_when:
+  - mission_event_intake_created
+  - mission_event_application_recorded
+  skips_when: []
+inputs:
+  required:
+  - mission_id
+  - current_state_hash
+  - event_type
+  - actor
+  - route_id
+  optional:
+  - transition_intent
+  - precondition_results
+  - transition_legality_result
+  - journal_append_result
+  - checkpoint_hash
+outputs:
+  produces:
+  - validated_mission_event
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - missions/conventions.mission-state.yaml
+  - missions/conventions.mission-journal.yaml
+  - executors/conventions.executor-routes.yaml
+  optional_files:
+  - transitions/conventions.transition-preconditions.yaml
+sections:
+  mission_event_schema:
+    artifact: mission_event
+    schema_version: '1.0'
+    required_fields:
+    - artifact
+    - schema_version
+    - event_id
+    - event_stage
+    - mission_id
+    - current_state_hash
+    - event_type
+    - actor
+    - route_id
+    - transition_intent
+    - precondition_results
+    - transition_legality_result
+    - journal_append_result
+    - checkpoint_hash
+    - event_hash
+    event_stage_allowed_values:
+    - intake
+    - applied
+  field_contracts:
+    current_state_hash:
+      format: lowercase_sha256
+      meaning: Hash of mission state before the event is evaluated.
+    actor:
+      required_fields:
+      - actor_type
+      - actor_id
+    transition_intent:
+      required_fields:
+      - target_phase
+      - reason
+      authority: proposal_only
+    precondition_results:
+      type: ordered_list
+      entry_required_fields:
+      - precondition_id
+      - status
+      - blocking
+    transition_legality_result:
+      required_fields:
+      - status
+      - allowed
+      allowed_statuses:
+      - pending
+      - passed
+      - failed
+    journal_append_result:
+      required_fields:
+      - status
+      - event_sequence
+      - state_hash_after
+      allowed_statuses:
+      - pending
+      - appended
+      - failed
+    checkpoint_hash:
+      format: lowercase_sha256_or_null
+    event_hash:
+      format: lowercase_sha256
+      covers: every_field_except_event_hash_using_canonical_key_order
+  stage_semantics:
+    intake:
+      current_state_hash_must_match_current_state: true
+      transition_legality_status: pending
+      journal_append_status: pending
+      checkpoint_hash: null
+      mutation_authorized: false
+    applied:
+      transition_legality_status_pending_forbidden: true
+      journal_append_result_required: true
+      successful_append_requires_checkpoint_hash: true
+      successful_append_must_match_latest_journal_event: true
+      state_hash_after_must_match_current_state: true
+      checkpoint_hash_must_match_current_checkpoint: true
+  authority_rules:
+  - id: MISSION-EVENT-AUTHORITY-001
+    rule: transition_intent.target_phase is a proposal and never authorizes direct state mutation.
+  - id: MISSION-EVENT-AUTHORITY-002
+    rule: Mission mutation requires validated preconditions and transition legality results.
+  - id: MISSION-EVENT-AUTHORITY-003
+    rule: Applied events must bind journal append and checkpoint results to the event record.
+validation:
+  required_checks:
+  - id: MISSION-EVENT-CHECK-001
+    check: required_event_fields_are_present
+  - id: MISSION-EVENT-CHECK-002
+    check: intake_state_hash_matches_current_mission_state
+  - id: MISSION-EVENT-CHECK-003
+    check: event_stage_result_fields_are_consistent
+  - id: MISSION-EVENT-CHECK-004
+    check: event_hash_matches_canonical_content
+  fail_conditions:
+  - id: MISSION-EVENT-001
+    condition: mission_event_shape_invalid
+    message: Mission event envelope is malformed.
+    severity: error
+  - id: MISSION-EVENT-002
+    condition: current_state_hash_stale_or_mismatched
+    message: Mission event is not bound to the current mission state.
+    severity: critical
+  - id: MISSION-EVENT-003
+    condition: event_result_stage_inconsistent
+    message: Mission event result fields do not match its event stage.
+    severity: error
+  - id: MISSION-EVENT-004
+    condition: event_hash_mismatch
+    message: Mission event hash does not match canonical event content.
+    severity: error

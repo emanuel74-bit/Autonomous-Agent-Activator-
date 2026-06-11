@@ -35,8 +35,11 @@ if (!state || hasBlockingMissionStateIssue(issues)) {
 
 const checkpoint = readYamlFile(missionCheckpointPath(root, missionId));
 const timestamp = nowIso();
+const eventId = `${missionId}-mission_resumed-${preJournal.eventCount + 1}`;
 const event: JsonMap = {
+  event_id: eventId,
   event_type: "mission_resumed",
+  actor: { actor_type: "controller", actor_id: "alpha" },
   route_id: "resume_mission",
   mission_id: missionId,
   timestamp,
@@ -48,6 +51,9 @@ const event: JsonMap = {
 state.controller_mode = "observe";
 state.updated_at = timestamp;
 state.last_resumed_at = timestamp;
+state.state_version = Number.isInteger(state.state_version) ? state.state_version : 1;
+state.last_event_id = eventId;
+state.last_event_type = "mission_resumed";
 state.controller_events = Array.isArray(state.controller_events) ? state.controller_events : [];
 state.controller_events.push(event);
 writeMissionState(root, missionId, state);

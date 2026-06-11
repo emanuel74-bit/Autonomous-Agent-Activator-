@@ -158,6 +158,21 @@ sections:
     lifecycle: runtime_state
     write_mode: append
     required: context_dependent
+  - artifact_id: ai_mission_event_yaml
+    path: .ai/missions/{mission_id}/events/{event_id}.yaml
+    artifact_type: runtime_artifact
+    schema: missions/conventions.mission-event.yaml
+    producer: advance_mission_route
+    producer_routes:
+    - advance_mission
+    consumers:
+    - missions/conventions.mission-event.yaml
+    - missions/conventions.mission-journal.yaml
+    - transitions/conventions.transition-preconditions.yaml
+    scope: mission_runtime
+    lifecycle: runtime_state
+    write_mode: single_writer
+    required: context_dependent
   - artifact_id: ai_mission_journal_ndjson
     path: .ai/missions/{mission_id}/mission-journal.ndjson
     artifact_type: runtime_artifact
@@ -189,6 +204,36 @@ sections:
     lifecycle: runtime_state
     write_mode: single_writer
     required: after_mission_initialization
+  - artifact_id: ai_transition_preconditions_yaml
+    path: .ai/validation/transition-preconditions.yaml
+    artifact_type: runtime_artifact
+    schema: transitions/conventions.transition-preconditions.yaml
+    producer: validate_transition_preconditions_route
+    producer_routes:
+    - validate_transition_preconditions
+    consumers:
+    - missions/conventions.mission-event.yaml
+    - missions/conventions.mission-state.yaml
+    - transitions/conventions.transition-legality-graph.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: before_mission_transition_mutation
+  - artifact_id: ai_mission_state_inspection_yaml
+    path: .ai/validation/mission-state-inspection.yaml
+    artifact_type: runtime_artifact
+    schema: mission_state_inspection
+    producer: inspect_mission_state_route
+    producer_routes:
+    - inspect_mission_state
+    consumers:
+    - missions/conventions.mission-state.yaml
+    - missions/conventions.mission-journal.yaml
+    - reports/conventions.report-validation.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: context_dependent
   - artifact_id: ai_logs
     path: .ai/logs/**
     artifact_type: glob
