@@ -434,6 +434,53 @@ sections:
         - missions
         - executors
         executor_type: validation
+      validate_package_manager_state:
+        description: Validate npm metadata, lockfile compatibility, dependency declarations,
+          and allowed registry origins before runtime bootstrap.
+        script: scripts/validate-package-manager-state.ts
+        required_inputs:
+        - scripts_package_json
+        - scripts_package_lock
+        - npm_registry_configuration
+        produced_outputs:
+        - package_manager_state_validation
+        allowed_write_paths:
+        - .ai/runtime/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        - after_file_change
+        failure_behavior: block
+        consumers:
+        - executors
+        - release
+        - certification
+        executor_type: validation
+      validate_runtime_environment:
+        description: Validate Node.js, npm, operating-system, architecture, tsx,
+          and esbuild platform compatibility before executor routes run.
+        script: scripts/validate-runtime-environment.ts
+        required_inputs:
+        - node_runtime
+        - npm_runtime
+        - operating_system
+        - architecture
+        - scripts_package_metadata
+        produced_outputs:
+        - runtime_environment_validation
+        allowed_write_paths:
+        - .ai/runtime/**
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - before_mission_start
+        failure_behavior: block
+        consumers:
+        - executors
+        - release
+        - certification
+        executor_type: validation
       validate_release_artifact:
         description: Validate a generated release manifest against package declarations,
           release artifact bytes, portability signals, and optional validation claims
@@ -998,6 +1045,32 @@ sections:
         - prompts
         executor_type: compiler
     generator:
+      bootstrap_runtime:
+        description: Validate runtime prerequisites, perform an isolated lockfile-backed
+          clean install, and smoke a central executor route without mutating canonical
+          source.
+        script: scripts/bootstrap-runtime.ts
+        required_inputs:
+        - conventions_runtime_source
+        - scripts_package_json
+        - scripts_package_lock
+        - central_executor_route_map
+        produced_outputs:
+        - runtime_bootstrap_result
+        allowed_write_paths:
+        - .ai/runtime/**
+        - .ai/validation/**
+        required_artifacts:
+        - runtime_environment_validation
+        - package_manager_state_validation
+        lifecycle_hooks:
+        - before_mission_start
+        failure_behavior: block
+        consumers:
+        - executors
+        - release
+        - certification
+        executor_type: generator
       generate_release_manifest:
         description: Generate a deterministic hash-linked release file manifest from
           an explicit release artifact directory and package manifest.

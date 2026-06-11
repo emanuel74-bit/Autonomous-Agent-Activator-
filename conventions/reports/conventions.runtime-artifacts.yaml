@@ -2301,6 +2301,68 @@ sections:
     lifecycle: generated_validation_output
     write_mode: single_writer
     required: after_runtime_telemetry_validation
+  - artifact_id: ai_package_manager_state_validation_yaml
+    path: .ai/runtime/package-manager-state-validation.yaml
+    artifact_type: runtime_artifact
+    schema: runtime/conventions.package-manager.yaml
+    producer: runtime_package_manager_validator
+    producer_routes:
+    - validate_package_manager_state
+    consumers:
+    - runtime/conventions.runtime-bootstrap.yaml
+    - release/conventions.release-artifact-integrity.yaml
+    - certification/conventions.dry-run-certification.yaml
+    scope: package_runtime
+    lifecycle: generated_validation_output
+    write_mode: single_writer
+    required: before_runtime_bootstrap
+  - artifact_id: ai_runtime_environment_validation_yaml
+    path: .ai/runtime/runtime-environment-validation.yaml
+    artifact_type: runtime_artifact
+    schema: runtime/conventions.runtime-environment.yaml
+    producer: runtime_environment_validator
+    producer_routes:
+    - validate_runtime_environment
+    consumers:
+    - runtime/conventions.runtime-bootstrap.yaml
+    - release/conventions.release-artifact-integrity.yaml
+    - certification/conventions.dry-run-certification.yaml
+    scope: execution_runtime
+    lifecycle: generated_validation_output
+    write_mode: single_writer
+    required: before_runtime_bootstrap
+  - artifact_id: ai_runtime_bootstrap_result_yaml
+    path: .ai/runtime/runtime-bootstrap-result.yaml
+    artifact_type: runtime_artifact
+    schema: runtime/conventions.runtime-bootstrap.yaml
+    producer: runtime_bootstrap_executor
+    producer_routes:
+    - bootstrap_runtime
+    consumers:
+    - release/conventions.release-artifact-integrity.yaml
+    - reports/conventions.evidence-manifest.yaml
+    - certification/conventions.dry-run-certification.yaml
+    scope: package_runtime
+    lifecycle: generated_validation_output
+    write_mode: single_writer
+    required: after_runtime_bootstrap
+  - artifact_id: ai_runtime_outputs_glob
+    path: .ai/runtime/**
+    artifact_type: runtime_artifact_glob
+    schema: runtime_validation_and_bootstrap_outputs
+    producer: runtime_environment_and_package_manager_routes
+    producer_routes:
+    - bootstrap_runtime
+    - validate_package_manager_state
+    - validate_runtime_environment
+    consumers:
+    - runtime/conventions.runtime-bootstrap.yaml
+    - release/conventions.release-artifact-integrity.yaml
+    - certification/conventions.dry-run-certification.yaml
+    scope: execution_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer_unless_append_or_aggregate_declared
+    required: context_dependent
   - artifact_id: ai_certification_dry_run_certification_yaml
     path: .ai/certification/dry-run-certification.yaml
     artifact_type: runtime_artifact

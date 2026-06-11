@@ -1,10 +1,10 @@
 package_manifest:
   generated_for: Autonomous Agent Activator conventions system
   milestone: phase_20_dry_run_certification_complete
-  yaml_file_count: 192
-  typescript_script_file_count: 56
-  json_file_count: 2
-  total_file_count: 251
+  yaml_file_count: 195
+  typescript_script_file_count: 59
+  json_file_count: 3
+  total_file_count: 259
   root_folder: conventions/
   latest_package: conventions_dry_run_completion_marker_generic_rename.zip
   dry_run_certification_completion:
@@ -14,7 +14,7 @@ package_manifest:
     completion_marker: .ai/certification/dry-run-certification-completion.yaml generated_during_validation_excluded_from_package
   notes:
   - scripts/ is implementation-only, not a convention subsystem
-  - no package-lock.json included
+  - package-lock.json and .npmrc are included for deterministic public-registry bootstrap
   - no node_modules included
   - no generated .ai artifacts included
   - Phase 20 completes evidence-backed dry-run certification for all declared required
@@ -196,6 +196,9 @@ package_manifest:
   - roles/conventions.role-resolution.yaml
   - roles/conventions.role-taxonomy.yaml
   - roles/conventions.roles.yaml
+  - runtime/conventions.package-manager.yaml
+  - runtime/conventions.runtime-bootstrap.yaml
+  - runtime/conventions.runtime-environment.yaml
   - scoring/conventions.score-decision-contract.yaml
   - scripts/advance-mission.ts
   - scripts/analyze-architecture-quality.ts
@@ -205,6 +208,7 @@ package_manifest:
   - scripts/analyze-revision-loop.ts
   - scripts/analyze-safe-structure-change.ts
   - scripts/analyze-typescript-source.ts
+  - scripts/bootstrap-runtime.ts
   - scripts/collect-evidence.ts
   - scripts/collect-phase-report.ts
   - scripts/collect-runtime-telemetry.ts
@@ -227,7 +231,9 @@ package_manifest:
   - scripts/invoke-route.ts
   - scripts/lib/common.ts
   - scripts/mission-controller-common.ts
+  - scripts/.npmrc
   - scripts/package.json
+  - scripts/package-lock.json
   - scripts/prepare-agent-handoff.ts
   - scripts/resolve-mission-mode-policy.ts
   - scripts/resume-mission.ts
@@ -242,6 +248,7 @@ package_manifest:
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts
+  - scripts/validate-package-manager-state.ts
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
   - scripts/validate-references.ts
@@ -251,6 +258,7 @@ package_manifest:
   - scripts/validate-route-invocation.ts
   - scripts/validate-route-output.ts
   - scripts/validate-runtime-artifacts.ts
+  - scripts/validate-runtime-environment.ts
   - scripts/validate-runtime-telemetry.ts
   - scripts/validate-semantic-completeness.ts
   - scripts/validate-transition-legality.ts

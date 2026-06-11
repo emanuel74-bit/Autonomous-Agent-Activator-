@@ -1,0 +1,124 @@
+version: '1.0'
+file:
+  name: conventions.runtime-bootstrap.yaml
+  path: runtime/conventions.runtime-bootstrap.yaml
+  role: runtime_bootstrap_contract
+  executability: runtime_contract
+purpose: Define the isolated clean-install and fresh executor-route smoke sequence used to prove that a released conventions runtime can start without bundled dependencies.
+ownership:
+  owns:
+  - runtime_bootstrap_contract
+  - isolated_runtime_install_sequence
+  - fresh_route_smoke_sequence
+  - runtime_bootstrap_result_contract
+  does_not_own:
+  - package_manager_registry_policy
+  - runtime_environment_compatibility_policy
+  - executor_route_definitions
+  - production_certification_decision
+activation:
+  mode: on_runtime_bootstrap
+  activates_when:
+  - runtime_bootstrap_requested
+  - clean_install_verification_requested
+  - fresh_route_smoke_requested
+  skips_when:
+  - no_runtime_execution_requested
+inputs:
+  required:
+  - runtime_environment_validation
+  - package_manager_state_validation
+  - conventions_runtime_source
+  - central_executor_route_map
+  optional:
+  - bootstrap_workspace_parent
+outputs:
+  produces:
+  - runtime_bootstrap_result
+  - clean_install_evidence
+  - fresh_route_smoke_evidence
+dependencies:
+  required_files:
+  - runtime/conventions.runtime-environment.yaml
+  - runtime/conventions.package-manager.yaml
+  - executors/conventions.executor-routes.yaml
+  - scripts/package.json
+  - scripts/package-lock.json
+  - scripts/invoke-route.ts
+  optional_files: []
+sections:
+  required_executor_routes:
+    before_runtime_bootstrap:
+    - validate_runtime_environment
+    - validate_package_manager_state
+    runtime_bootstrap:
+    - bootstrap_runtime
+  bootstrap_sequence:
+  - step_id: VALIDATE_RUNTIME_ENVIRONMENT
+    route_id: validate_runtime_environment
+    required_result: non_blocking_pass
+  - step_id: VALIDATE_PACKAGE_MANAGER_STATE
+    route_id: validate_package_manager_state
+    required_result: non_blocking_pass
+  - step_id: CREATE_ISOLATED_WORKSPACE
+    action: copy_runtime_source_without_generated_or_installed_content
+    excluded_paths:
+    - .ai/**
+    - scripts/node_modules/**
+    - scripts/.tmp-*/**
+  - step_id: CLEAN_INSTALL
+    action: npm_ci
+    working_directory: scripts/
+    lockfile_required: true
+    existing_node_modules_allowed: false
+  - step_id: FRESH_ROUTE_SMOKE
+    route_id: validate_executor_routes
+    invocation_wrapper: invoke_route
+    required_exit_code: 0
+  - step_id: RECORD_BOOTSTRAP_RESULT
+    output: .ai/runtime/runtime-bootstrap-result.yaml
+  mutation_boundary:
+    canonical_source_mutation_allowed: false
+    isolated_workspace_mutation_allowed: true
+    generated_output_paths:
+    - .ai/runtime/**
+    cleanup_isolated_workspace_after_result: true
+  result_contract:
+    required_fields:
+    - artifact
+    - schema_version
+    - generated_by
+    - route_id
+    - status
+    - blocking
+    - source_hash
+    - package_lock_hash
+    - install
+    - smoke
+    - evidence
+    - output_hash
+    allowed_statuses:
+    - passed
+    - failed
+    - blocked
+validation:
+  required_checks:
+  - id: RUNTIME-BOOTSTRAP-CHECK-001
+    check: bootstrap_uses_isolated_clean_install
+  - id: RUNTIME-BOOTSTRAP-CHECK-002
+    check: bootstrap_smoke_invokes_declared_route
+  - id: RUNTIME-BOOTSTRAP-CHECK-003
+    check: bootstrap_does_not_mutate_canonical_source
+  fail_conditions:
+  - id: RUNTIME-BOOTSTRAP-001
+    condition: clean_install_failed
+    message: Runtime clean installation failed.
+    severity: error
+  - id: RUNTIME-BOOTSTRAP-002
+    condition: fresh_route_smoke_failed
+    message: Fresh executor-route smoke execution failed.
+    severity: error
+  - id: RUNTIME-BOOTSTRAP-003
+    condition: canonical_source_mutated
+    message: Runtime bootstrap modified canonical source or package metadata.
+    severity: critical

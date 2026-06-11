@@ -2,7 +2,13 @@
   "name": "sync-conventions-runtime-scripts",
   "private": true,
   "type": "module",
+  "packageManager": "npm@8.18.0",
+  "engines": {
+    "node": ">=18 <23",
+    "npm": ">=8 <11"
+  },
   "scripts": {
+    "bootstrap:runtime": "tsx bootstrap-runtime.ts",
     "validate:executor-routes": "tsx validate-executor-routes.ts",
     "compile:authority-topology": "tsx compile-authority-topology.ts",
     "validate:authority-topology": "tsx validate-authority-topology.ts",
@@ -53,6 +59,8 @@
     "analyze:prompt-contracts": "tsx analyze-prompt-contracts.ts",
     "compile:context-bundle": "tsx compile-context-bundle.ts",
     "collect:runtime-telemetry": "tsx collect-runtime-telemetry.ts",
+    "validate:package-manager-state": "tsx validate-package-manager-state.ts",
+    "validate:runtime-environment": "tsx validate-runtime-environment.ts",
     "validate:runtime-telemetry": "tsx validate-runtime-telemetry.ts",
     "run:dry-run-certification": "tsx run-dry-run-certification.ts"
   },

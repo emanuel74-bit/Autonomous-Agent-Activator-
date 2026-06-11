@@ -265,6 +265,7 @@ sections:
       - telemetry
       - certification
       - release
+      - runtime
       skills:
       - validate-phase
       - collect-report-evidence
@@ -282,6 +283,9 @@ sections:
       - analyze_global_normalization
       - collect_runtime_telemetry
       - validate_runtime_telemetry
+      - validate_package_manager_state
+      - validate_runtime_environment
+      - bootstrap_runtime
       - run_dry_run_certification
       agents:
       - validation_agent
@@ -299,6 +303,9 @@ sections:
       - .ai/telemetry/runtime-telemetry-summary.yaml
       - .ai/telemetry/runtime-telemetry-events.ndjson
       - .ai/reports/runtime-telemetry-report.yaml
+      - .ai/runtime/package-manager-state-validation.yaml
+      - .ai/runtime/runtime-environment-validation.yaml
+      - .ai/runtime/runtime-bootstrap-result.yaml
       - .ai/certification/dry-run-certification.yaml
       - .ai/reports/dry-run-certification-report.yaml
     claude_native_runtime:
@@ -355,6 +362,7 @@ sections:
   - triggers
   - normalization
   - certification
+  - runtime
 validation:
   required_checks:
   - all_convention_subsystems_mapped_to_at_least_one_workflow_lane

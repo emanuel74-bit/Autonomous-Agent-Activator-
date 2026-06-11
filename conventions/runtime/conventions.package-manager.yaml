@@ -1,0 +1,109 @@
+version: '1.0'
+file:
+  name: conventions.package-manager.yaml
+  path: runtime/conventions.package-manager.yaml
+  role: runtime_package_manager_policy
+  executability: runtime_policy
+purpose: Define npm package metadata, lockfile, registry, and clean-install requirements for a portable conventions runtime.
+ownership:
+  owns:
+  - runtime_package_manager_policy
+  - runtime_lockfile_policy
+  - allowed_package_registry_policy
+  - clean_install_command_policy
+  does_not_own:
+  - release_package_file_inventory
+  - runtime_platform_compatibility
+  - dependency_vulnerability_policy
+  - production_enforcement_resolution
+activation:
+  mode: before_package_installation
+  activates_when:
+  - package_manager_state_validation_requested
+  - runtime_bootstrap_requested
+  - clean_install_requested
+  skips_when:
+  - no_package_installation_required
+inputs:
+  required:
+  - scripts_package_json
+  - scripts_package_lock
+  - npm_runtime
+  optional:
+  - npm_registry_configuration
+outputs:
+  produces:
+  - package_manager_state_requirements
+  - allowed_registry_result
+  - clean_install_requirements
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - scripts/package.json
+  - scripts/package-lock.json
+  - scripts/.npmrc
+sections:
+  package_manager:
+    name: npm
+    package_root: scripts/
+    package_manifest: scripts/package.json
+    lockfile: scripts/package-lock.json
+    registry_configuration: scripts/.npmrc
+    supported_lockfile_versions:
+    - 2
+    - 3
+    preferred_lockfile_version_for_pinned_npm: 2
+    lockfile_required_for_bootstrap: true
+    package_manager_field_required: true
+  registry_policy:
+    allowed_registry_origins:
+    - https://registry.npmjs.org
+    package_metadata_registry_source: scripts/.npmrc
+    lockfile_resolved_urls_must_use_allowed_origin: true
+    credentials_in_package_metadata_forbidden: true
+    internal_or_local_registry_default_forbidden: true
+  install_policy:
+    clean_install_command:
+    - npm
+    - ci
+    - --no-audit
+    - --no-fund
+    existing_node_modules_reused: false
+    isolated_workspace_required: true
+    package_scripts_allowed: true
+    lockfile_mutation_allowed: false
+  dependency_policy:
+    required_runtime_dependencies:
+    - yaml
+    required_development_dependencies:
+    - '@types/node'
+    - tsx
+    - typescript
+    undeclared_dependency_forbidden: true
+  package_manager_state:
+    package_json_lockfile_name_must_match: true
+    package_json_dependencies_must_resolve_in_lockfile: true
+    package_json_dev_dependencies_must_resolve_in_lockfile: true
+    clean_install_must_not_modify_lockfile: true
+validation:
+  required_checks:
+  - id: PACKAGE-MANAGER-CHECK-001
+    check: package_json_and_lockfile_are_compatible
+  - id: PACKAGE-MANAGER-CHECK-002
+    check: lockfile_resolved_urls_use_allowed_registry
+  - id: PACKAGE-MANAGER-CHECK-003
+    check: clean_install_command_is_lockfile_backed
+  observe_conditions:
+  - id: PACKAGE-MANAGER-OBSERVE-001
+    condition: dependency_resolves_from_disallowed_registry
+    message: Package manager state references a registry outside the allowed set.
+    severity: warning
+  fail_conditions:
+  - id: PACKAGE-MANAGER-001
+    condition: required_lockfile_missing_or_incompatible
+    message: Runtime bootstrap requires a compatible npm lockfile.
+    severity: error
+  - id: PACKAGE-MANAGER-003
+    condition: package_metadata_contains_registry_credentials
+    message: Package manager metadata contains registry credentials.
+    severity: critical

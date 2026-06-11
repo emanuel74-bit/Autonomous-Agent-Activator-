@@ -1,0 +1,119 @@
+version: '1.0'
+file:
+  name: conventions.runtime-environment.yaml
+  path: runtime/conventions.runtime-environment.yaml
+  role: runtime_environment_compatibility_policy
+  executability: runtime_policy
+purpose: Define the portable Node.js runtime, operating-system, architecture, and script-runner compatibility checks required before executor routes run.
+ownership:
+  owns:
+  - runtime_environment_compatibility_policy
+  - node_npm_compatibility_policy
+  - runtime_platform_compatibility_policy
+  - tsx_esbuild_platform_resolution_policy
+  does_not_own:
+  - package_installation
+  - package_manager_lock_state
+  - executor_route_business_logic
+  - production_enforcement_resolution
+activation:
+  mode: before_runtime_execution
+  activates_when:
+  - runtime_environment_validation_requested
+  - runtime_bootstrap_requested
+  - fresh_route_smoke_requested
+  skips_when:
+  - no_runtime_execution_requested
+inputs:
+  required:
+  - node_runtime
+  - npm_runtime
+  - operating_system
+  - architecture
+  - scripts_package_metadata
+  optional:
+  - installed_tsx_package
+  - installed_esbuild_package
+outputs:
+  produces:
+  - runtime_environment_validation_requirements
+  - runtime_platform_compatibility_result
+dependencies:
+  required_files:
+  - core/conventions.file-contract.yaml
+  - scripts/package.json
+  - executors/conventions.executor-routes.yaml
+  optional_files:
+  - scripts/package-lock.json
+sections:
+  rollout:
+    mode: observe
+    malformed_runtime_metadata_behavior: fail_closed
+    incompatible_runtime_behavior: fail_closed
+    missing_optional_dependency_behavior: report_warning
+  node_runtime:
+    supported_major_versions:
+    - 18
+    - 20
+    - 22
+    minimum_version: 18.0.0
+    version_source: process.versions.node
+  npm_runtime:
+    minimum_major_version: 8
+    version_source: npm_cli_version
+    unavailable_behavior: fail_closed
+  platform_matrix:
+    operating_systems:
+    - win32
+    - linux
+    - darwin
+    architectures:
+    - x64
+    - arm64
+    unsupported_pair_behavior: fail_closed
+  script_runner:
+    package: tsx
+    package_source: scripts/package.json
+    executable_resolution_order:
+    - scripts/node_modules/.bin/tsx
+    - package_manager_exec
+    global_install_required: false
+  platform_binary:
+    package: esbuild
+    package_source: transitive_dependency_of_tsx
+    required_resolution:
+      win32-x64: '@esbuild/win32-x64'
+      win32-arm64: '@esbuild/win32-arm64'
+      linux-x64: '@esbuild/linux-x64'
+      linux-arm64: '@esbuild/linux-arm64'
+      darwin-x64: '@esbuild/darwin-x64'
+      darwin-arm64: '@esbuild/darwin-arm64'
+    binary_version_must_match_esbuild_package: true
+  route_smoke:
+    route_id: validate_executor_routes
+    invocation: npm --prefix scripts run invoke:route -- --route validate_executor_routes
+    clean_install_required: true
+    direct_script_invocation_allowed: false
+validation:
+  required_checks:
+  - id: RUNTIME-ENV-CHECK-001
+    check: node_and_npm_versions_are_supported
+  - id: RUNTIME-ENV-CHECK-002
+    check: operating_system_and_architecture_are_supported
+  - id: RUNTIME-ENV-CHECK-003
+    check: tsx_and_esbuild_resolve_for_current_platform
+  - id: RUNTIME-ENV-CHECK-004
+    check: route_smoke_uses_central_invocation_wrapper
+  fail_conditions:
+  - id: RUNTIME-ENV-001
+    condition: node_or_npm_runtime_incompatible
+    message: Runtime Node.js or npm version is not supported.
+    severity: error
+  - id: RUNTIME-ENV-002
+    condition: platform_or_architecture_unsupported
+    message: Runtime operating-system and architecture pair is unsupported.
+    severity: error
+  - id: RUNTIME-ENV-003
+    condition: platform_esbuild_binary_unresolved
+    message: The installed esbuild package does not resolve a matching platform binary.
+    severity: error
