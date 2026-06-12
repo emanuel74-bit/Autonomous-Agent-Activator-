@@ -1,0 +1,89 @@
+version: '2.0'
+file:
+  name: conventions.route-invocation-schema-v2.yaml
+  path: executors/conventions.route-invocation-schema-v2.yaml
+  role: route_invocation_v2_schema
+  executability: schema
+purpose: Define the normalized, hash-linked invocation record required before an
+  executor route may run.
+ownership:
+  owns:
+  - route_invocation_v2_schema
+  - normalized_route_invocation_fields
+  - route_invocation_input_set_rules
+  does_not_own:
+  - route_inventory
+  - route_execution
+  - mission_transition_authority
+activation:
+  mode: before_route_execution
+  activates_when:
+  - executor_route_invocation_requested
+  skips_when: []
+inputs:
+  required:
+  - route_contract_v2
+  - caller_identity
+  - supplied_inputs
+  optional:
+  - mission_id
+  - phase_id
+outputs:
+  produces:
+  - normalized_route_invocation_v2
+dependencies:
+  required_files:
+  - executors/conventions.executor-contract.yaml
+  - executors/conventions.executor-routes.yaml
+  - policy/conventions.enforcement-policy.yaml
+  optional_files: []
+sections:
+  route_invocation_v2:
+    required_fields:
+    - contract_version
+    - invocation_id
+    - route_id
+    - route_version
+    - caller_id
+    - enforcement_level
+    - supplied_inputs
+    - input_hash
+    optional_fields:
+    - mission_id
+    - phase_id
+    - requested_at
+    field_rules:
+      contract_version: must_equal_2_0
+      invocation_id: non_empty_stable_identifier
+      route_id: must_resolve_in_central_executor_route_map
+      route_version: must_match_resolved_route_contract
+      caller_id: must_be_in_route_allowed_callers
+      enforcement_level: canonical_enforcement_level
+      supplied_inputs: object_with_no_forbidden_input_keys
+      input_hash: sha256_of_canonical_invocation_without_input_hash
+      mission_id: required_when_route_mutates_mission_state
+  input_set_rules:
+  - required_optional_and_forbidden_input_sets_are_pairwise_disjoint
+  - all_required_inputs_are_supplied_or_resolved_by_declared_system_authority
+  - unknown_inputs_are_rejected_in_enforce_and_certify_modes
+  - forbidden_inputs_are_always_rejected
+  - direct_script_path_inputs_are_always_rejected
+  legacy_normalization:
+    allowed_levels:
+    - observe
+    - warn
+    normalized_fields_must_be_recorded: true
+    forbidden_after_route_expiration: true
+    forbidden_for_certification: true
+validation:
+  required_checks:
+  - invocation_contract_version_matches_route_contract
+  - invocation_route_and_caller_are_authorized
+  - invocation_input_sets_are_satisfied
+  - invocation_input_hash_matches
+  fail_conditions:
+  - malformed_route_invocation_v2
+  - unauthorized_route_caller
+  - required_route_input_missing
+  - forbidden_route_input_supplied
+  - route_invocation_hash_mismatch

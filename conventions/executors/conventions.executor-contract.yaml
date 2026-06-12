@@ -1,4 +1,4 @@
-version: '1.0'
+version: '2.0'
 file:
   name: conventions.executor-contract.yaml
   path: executors/conventions.executor-contract.yaml
@@ -9,6 +9,7 @@ purpose: Define the required shape of every executor route and the constraints t
 ownership:
   owns:
   - executor_route_contract_schema
+  - executor_route_contract_v2
   - executor_route_required_fields
   - executor_route_type_taxonomy
   - executor_route_naming_policy
@@ -40,17 +41,32 @@ outputs:
 dependencies:
   required_files:
   - core/conventions.file-contract.yaml
+  - executors/conventions.route-invocation-schema-v2.yaml
+  - executors/conventions.route-output-schema-v2.yaml
+  - executors/conventions.route-side-effects.yaml
+  - policy/conventions.enforcement-policy.yaml
   optional_files: []
 sections:
   executor_route_contract:
+    contract_version: '2.0'
     required_fields:
+    - route_version
     - executor_type
     - description
     - script
+    - allowed_callers
     - required_inputs
+    - optional_inputs
+    - forbidden_inputs
+    - output_schema
     - produced_outputs
     - allowed_write_paths
+    - side_effects
     - required_artifacts
+    - required_evidence
+    - enforcement_policy_dimension
+    - legacy_normalization_expiration
+    - production_readiness
     - lifecycle_hooks
     - failure_behavior
     - consumers
@@ -58,20 +74,38 @@ sections:
     - blocking
     - failure_policy
     - direct_agent_script_selection
+    - undeclared_side_effects
+    - unrestricted_write_paths
     minimal_example:
       validate_phase_output:
+        route_version: '2.0'
         executor_type: validation
         description: Validate phase output after a phase produces its required artifacts.
         script: scripts/validate-phase-output.ts
+        allowed_callers:
+        - invoke_route
+        - central_executor
         required_inputs:
         - phase_output
         - phase_contract
+        optional_inputs: []
+        forbidden_inputs:
+        - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
         produced_outputs:
         - phase_validation_result
         allowed_write_paths:
         - .ai/validation/**
+        side_effects:
+        - read_workspace
+        - write_validation_artifact
         required_artifacts:
         - phase_output
+        required_evidence:
+        - phase_output
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_ready
         lifecycle_hooks:
         - after_phase_output
         failure_behavior: block
@@ -103,22 +137,31 @@ sections:
     script_paths_allowed: false
     execution_order: declared_order
   universal_route_invocation_contract:
-    contract_version: '1.0'
-    rollout_mode: observe
+    contract_version: '2.0'
+    schema: executors/conventions.route-invocation-schema-v2.yaml
+    rollout_mode: observe_warn_enforce
     route_id_source: central_executor_route_map
     direct_script_invocation: forbidden
     unknown_route_behavior: fail_closed
     malformed_invocation_behavior: fail_closed
-    missing_declared_input_behavior: warn_observe
+    missing_declared_input_behavior: resolve_from_route_enforcement_policy
+    forbidden_input_behavior: fail_closed
+    unauthorized_caller_behavior: fail_closed
     normalized_invocation_fields:
+    - invocation_id
     - route_id
+    - route_version
     - executor_type
     - script
+    - caller_id
     - required_inputs
+    - optional_inputs
+    - forbidden_inputs
     - supplied_inputs
     - mission_id
     - phase_id
-    - controller_mode
+    - enforcement_level
+    - input_hash
   universal_validation_result_contract:
     contract_version: '1.0'
     rollout_mode: normalize_observe
@@ -133,25 +176,52 @@ sections:
     malformed_result_behavior: fail_closed
     policy_change_allowed: false
   universal_route_output_contract:
-    contract_version: '1.0'
-    rollout_mode: observe
+    contract_version: '2.0'
+    schema: executors/conventions.route-output-schema-v2.yaml
+    rollout_mode: observe_warn_enforce
     required_fields:
+    - contract_version
+    - invocation_id
+    - route_id
+    - route_version
     - script_id
     - status
     - errors
     - warnings
     - info
+    - outputs
+    - artifact_refs
+    - evidence_refs
+    - side_effects
+    - input_hash
+    - output_hash
     allowed_statuses:
     - pass
     - fail
     optional_fields:
-    - outputs
     - summary
     malformed_output_behavior: fail_closed
-    script_id_mismatch_behavior: warn_observe
+    route_or_script_mismatch_behavior: fail_closed
+    undeclared_artifact_behavior: fail_closed
+    undeclared_side_effect_behavior: fail_closed
+    legacy_only_output_behavior:
+      observe: normalize_with_warning
+      warn: normalize_with_warning
+      enforce: block_when_route_expiration_reached
+      certify: reject
 validation:
   required_checks:
   - required_executor_route_fields_present
+  - route_contract_version_is_v2
+  - route_allowed_callers_are_declared
+  - route_input_sets_are_disjoint
+  - route_output_schema_resolves
+  - route_side_effects_are_declared
+  - route_write_paths_cover_declared_artifact_outputs
+  - route_required_evidence_is_declared
+  - route_enforcement_policy_dimension_resolves
+  - route_legacy_normalization_expiration_is_explicit
+  - route_production_readiness_is_explicit
   - unknown_route_references_fail_closed
   - script_paths_resolve_through_central_routes
   fail_conditions:
@@ -159,3 +229,8 @@ validation:
   - direct_script_reference_from_local_subsystem_file
   - executor_route_missing_script
   - executor_route_missing_failure_behavior
+  - executor_route_missing_v2_contract_field
+  - executor_route_input_sets_overlap
+  - executor_route_unknown_side_effect
+  - executor_route_unknown_enforcement_dimension
+  - executor_route_legacy_expiration_missing

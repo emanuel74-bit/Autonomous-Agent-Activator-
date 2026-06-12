@@ -94,6 +94,49 @@ sections:
     lifecycle: generated_runtime_output
     write_mode: single_writer_unless_append_or_aggregate_declared
     required: context_dependent
+  - artifact_id: ai_invocations_glob
+    path: .ai/invocations/**
+    artifact_type: glob
+    schema: executors/conventions.route-invocation-schema-v2.yaml
+    producer: universal_route_contract_v2
+    producer_routes:
+    - validate_route_invocation
+    - validate_route_output
+    consumers:
+    - executors/conventions.executor-contract.yaml
+    - executors/conventions.route-output-schema-v2.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: context_dependent
+  - artifact_id: ai_route_invocation_v2_yaml
+    path: .ai/invocations/{invocation_id}/route-invocation.yaml
+    artifact_type: runtime_artifact
+    schema: executors/conventions.route-invocation-schema-v2.yaml
+    producer: validate_route_invocation_route
+    producer_routes:
+    - validate_route_invocation
+    consumers:
+    - executors/conventions.route-output-schema-v2.yaml
+    - executors/conventions.executor-contract.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: before_route_execution
+  - artifact_id: ai_route_output_v2_yaml
+    path: .ai/invocations/{invocation_id}/route-output.yaml
+    artifact_type: runtime_artifact
+    schema: executors/conventions.route-output-schema-v2.yaml
+    producer: validate_route_output_route
+    producer_routes:
+    - validate_route_output
+    consumers:
+    - executors/conventions.executor-contract.yaml
+    - validation/conventions.validation-result-contract.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: after_route_execution
   - artifact_id: ai_topologies_glob
     path: .ai/topologies/**
     artifact_type: glob

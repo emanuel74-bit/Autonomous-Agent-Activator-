@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import YAML from "yaml";
@@ -31,6 +32,22 @@ export function getArg(name: string): string | undefined {
 
 export function normalizeRelPath(value: string): string {
   return value.replace(/\\/g, "/").replace(/^\.\//, "").replace(/[;,]+$/g, "").replace(/^['\"]|['\"]$/g, "");
+}
+
+export function canonicalize(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(canonicalize);
+  if (isJsonMap(value)) {
+    return Object.fromEntries(
+      Object.entries(value)
+        .sort(([left], [right]) => left.localeCompare(right))
+        .map(([key, child]) => [key, canonicalize(child)]),
+    );
+  }
+  return value;
+}
+
+export function canonicalHash(value: unknown): string {
+  return crypto.createHash("sha256").update(JSON.stringify(canonicalize(value)) ?? "undefined").digest("hex");
 }
 
 export function resolveConventionsRoot(): string {

@@ -1,0 +1,103 @@
+version: '2.0'
+file:
+  name: conventions.route-output-schema-v2.yaml
+  path: executors/conventions.route-output-schema-v2.yaml
+  role: route_output_v2_schema
+  executability: schema
+purpose: Define the route-bound, hash-linked output envelope required from universal
+  route contract v2.
+ownership:
+  owns:
+  - route_output_v2_schema
+  - route_output_hash_rules
+  - route_output_legacy_rejection_policy
+  does_not_own:
+  - validation_result_v2_schema
+  - route_inventory
+  - runtime_artifact_identity
+activation:
+  mode: after_route_execution
+  activates_when:
+  - executor_route_produces_output
+  skips_when: []
+inputs:
+  required:
+  - route_contract_v2
+  - normalized_route_invocation_v2
+  - script_result
+  optional:
+  - runtime_artifact_observations
+outputs:
+  produces:
+  - normalized_route_output_v2
+dependencies:
+  required_files:
+  - executors/conventions.executor-contract.yaml
+  - executors/conventions.route-invocation-schema-v2.yaml
+  - executors/conventions.route-side-effects.yaml
+  - reports/conventions.runtime-artifacts.yaml
+  optional_files: []
+sections:
+  route_output_v2:
+    required_fields:
+    - contract_version
+    - invocation_id
+    - route_id
+    - route_version
+    - script_id
+    - status
+    - errors
+    - warnings
+    - info
+    - outputs
+    - artifact_refs
+    - evidence_refs
+    - side_effects
+    - input_hash
+    - output_hash
+    optional_fields:
+    - summary
+    field_rules:
+      contract_version: must_equal_2_0
+      invocation_id: must_match_validated_invocation
+      route_id: must_match_validated_invocation
+      route_version: must_match_resolved_route_contract
+      script_id: must_match_route_script
+      status:
+      - pass
+      - fail
+      errors: issue_record_list
+      warnings: issue_record_list
+      info: issue_record_list
+      outputs: declared_output_identifier_list
+      artifact_refs: runtime_artifact_reference_list
+      evidence_refs: evidence_reference_list_or_empty
+      side_effects: observed_side_effect_list
+      input_hash: must_match_validated_invocation
+      output_hash: sha256_of_canonical_output_without_output_hash
+  conformance_rules:
+  - output_artifacts_must_match_route_produced_outputs
+  - artifact_paths_must_match_route_allowed_write_paths
+  - observed_side_effects_must_be_declared_by_route
+  - pass_status_forbidden_when_errors_are_present
+  - fail_status_requires_at_least_one_error_or_critical_issue
+  - route_and_script_identity_mismatch_is_blocking
+  legacy_output_policy:
+    observe: normalize_and_warn
+    warn: normalize_and_warn
+    enforce: reject_after_route_legacy_normalization_expiration
+    certify: reject_legacy_only_output
+validation:
+  required_checks:
+  - output_identity_matches_invocation_and_route
+  - output_hash_matches
+  - output_artifacts_and_side_effects_are_declared
+  - status_and_issue_lists_are_consistent
+  - production_certification_rejects_legacy_only_output
+  fail_conditions:
+  - malformed_route_output_v2
+  - route_output_identity_mismatch
+  - route_output_hash_mismatch
+  - undeclared_route_output_artifact
+  - undeclared_route_output_side_effect
+  - legacy_only_output_used_for_certification

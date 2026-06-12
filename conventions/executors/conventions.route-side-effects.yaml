@@ -1,0 +1,96 @@
+version: '1.0'
+file:
+  name: conventions.route-side-effects.yaml
+  path: executors/conventions.route-side-effects.yaml
+  role: executor_route_side_effect_contract
+  executability: policy_contract
+purpose: Define the closed side-effect vocabulary and write-boundary rules used by
+  universal route contract v2.
+ownership:
+  owns:
+  - route_side_effect_vocabulary
+  - route_side_effect_write_requirements
+  - undeclared_route_side_effect_policy
+  does_not_own:
+  - route_inventory
+  - script_implementation
+  - runtime_artifact_identity
+activation:
+  mode: on_route_contract_validation
+  activates_when:
+  - route_contract_v2_validated
+  - route_invocation_validated
+  - route_output_validated
+  skips_when: []
+inputs:
+  required:
+  - declared_route_side_effects
+  - allowed_write_paths
+  optional:
+  - observed_route_side_effects
+outputs:
+  produces:
+  - route_side_effect_validation_requirements
+dependencies:
+  required_files:
+  - executors/conventions.executor-contract.yaml
+  - reports/conventions.runtime-artifacts.yaml
+  optional_files: []
+sections:
+  side_effect_vocabulary:
+    read_workspace:
+      mutates_runtime: false
+      write_path_required: false
+    execute_subprocess:
+      mutates_runtime: context_dependent
+      write_path_required: false
+    write_validation_artifact:
+      mutates_runtime: true
+      write_path_required: true
+      required_path_prefix: .ai/validation/
+    write_report_artifact:
+      mutates_runtime: true
+      write_path_required: true
+      required_path_prefix: .ai/reports/
+    write_runtime_artifact:
+      mutates_runtime: true
+      write_path_required: true
+    mutate_mission_state:
+      mutates_runtime: true
+      write_path_required: true
+      required_path_prefix: .ai/missions/
+    append_mission_journal:
+      mutates_runtime: true
+      write_path_required: true
+      required_path_prefix: .ai/missions/
+    create_checkpoint:
+      mutates_runtime: true
+      write_path_required: true
+      required_path_prefix: .ai/missions/
+    create_release_artifact:
+      mutates_runtime: true
+      write_path_required: true
+      required_path_prefix: .ai/release/
+    install_runtime_dependencies:
+      mutates_runtime: true
+      write_path_required: true
+      isolated_workspace_required: true
+  declaration_rules:
+  - every_route_declares_one_or_more_side_effects
+  - every_mutating_side_effect_is_covered_by_allowed_write_paths
+  - observed_side_effects_must_be_subset_of_declared_side_effects
+  - unrestricted_workspace_writes_are_forbidden
+  - empty_side_effect_list_is_forbidden
+  enforcement:
+    undeclared_side_effect: fail_closed
+    write_outside_allowed_path: fail_closed
+    unknown_side_effect: fail_closed
+validation:
+  required_checks:
+  - route_side_effects_use_closed_vocabulary
+  - mutating_side_effects_have_allowed_write_paths
+  - observed_side_effects_are_declared
+  fail_conditions:
+  - unknown_route_side_effect
+  - undeclared_observed_side_effect
+  - mutating_side_effect_without_allowed_write_path

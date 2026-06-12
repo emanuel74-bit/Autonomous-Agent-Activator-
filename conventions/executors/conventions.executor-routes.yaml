@@ -70,6 +70,23 @@ sections:
         - agents
         - multi-agent
         - execution
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_route_invocation:
         description: Validate a normalized executor route invocation request before
@@ -81,8 +98,10 @@ sections:
         - central_executor_route_map
         produced_outputs:
         - route_invocation_validation_result
+        - normalized_route_invocation_v2
         allowed_write_paths:
         - .ai/validation/**
+        - .ai/invocations/**
         required_artifacts: []
         lifecycle_hooks:
         - before_mission_start
@@ -95,6 +114,27 @@ sections:
         - claude-code
         - missions
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs:
+          - caller_id
+          - enforcement_level
+          - supplied_inputs
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_runtime_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_route_output:
         description: Validate a route script result against the universal route output
@@ -106,8 +146,10 @@ sections:
         - central_executor_route_map
         produced_outputs:
         - route_output_validation_result
+        - normalized_route_output_v2
         allowed_write_paths:
         - .ai/validation/**
+        - .ai/invocations/**
         required_artifacts: []
         lifecycle_hooks:
         - after_phase_output
@@ -118,6 +160,26 @@ sections:
         - claude-code
         - missions
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs:
+          - route_invocation_v2
+          - enforcement_level
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_runtime_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: validation
       validate_authority_topology:
         description: Validate compiled authority topology against distributed ownership
@@ -141,6 +203,25 @@ sections:
         - core
         - executors
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - authority_topology
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_phase_output:
         description: Validate produced phase output against phase contracts and required
@@ -162,6 +243,24 @@ sections:
         - phases
         - multi-agent
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence:
+          - phase_output
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_phase_bundle:
         description: Validate generated phase context bundle before an agent consumes
@@ -186,6 +285,25 @@ sections:
         - multi-agent
         - phases
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - phase_context_bundle
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_changed_files:
         description: Validate changed files and affected convention dependencies.
@@ -207,6 +325,25 @@ sections:
         - execution
         - testing
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - changed_file_manifest
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_references:
         description: Validate file, subsystem, contract, route, and runtime artifact
@@ -229,6 +366,24 @@ sections:
         - core
         - execution
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_runtime_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_runtime_artifacts:
         description: Validate runtime artifact topology, declarations, normalized
@@ -258,6 +413,25 @@ sections:
         - handoffs
         - revisions
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - runtime_artifact_topology
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_script_execution:
         description: Verify executor route scripts with fixture-based valid and invalid
@@ -283,6 +457,24 @@ sections:
         - executors
         - testing
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_semantic_completeness:
         description: Validate semantic completeness of convention declarations, phase
@@ -310,6 +502,24 @@ sections:
         - multi-agent
         - reports
         - missions
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_gate_result:
         description: Validate a script-produced gate result before Alpha or a downstream
@@ -334,6 +544,25 @@ sections:
         - multi-agent
         - missions
         - phases
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - gate_result
+        enforcement_policy_dimension: gate
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_handoff:
         description: Validate a script-produced handoff packet before the target agent
@@ -359,6 +588,25 @@ sections:
         - agents
         - multi-agent
         - phases
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - agent_handoff_packet
+        enforcement_policy_dimension: handoff
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_revision_task:
         description: Validate a script-produced revision task before revision work
@@ -384,6 +632,25 @@ sections:
         - risk
         - multi-agent
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - revision_task
+        enforcement_policy_dimension: revision_loop
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_report_evidence:
         description: Validate evidence_manifest_v2 and report evidence references
@@ -408,6 +675,25 @@ sections:
         - reports
         - multi-agent
         - missions
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - evidence_index
+        enforcement_policy_dimension: evidence_manifest
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_runtime_telemetry:
         description: Validate runtime telemetry event, summary, and report artifact
@@ -433,6 +719,27 @@ sections:
         - reports
         - missions
         - executors
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - runtime_telemetry_events
+          - runtime_telemetry_summary
+          - runtime_telemetry_report
+        enforcement_policy_dimension: telemetry_replay
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_package_manager_state:
         description: Validate npm metadata, lockfile compatibility, dependency declarations,
@@ -456,6 +763,24 @@ sections:
         - executors
         - release
         - certification
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: runtime_environment
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_runtime_environment:
         description: Validate Node.js, npm, operating-system, architecture, tsx,
@@ -480,6 +805,24 @@ sections:
         - executors
         - release
         - certification
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: runtime_environment
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_release_artifact:
         description: Validate a generated release manifest against package declarations,
@@ -505,6 +848,25 @@ sections:
         - release
         - reports
         - certification
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - create_release_artifact
+          - write_validation_artifact
+        required_evidence:
+          - release_manifest
+        enforcement_policy_dimension: release_artifact
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       compare_release_manifest:
         description: Compare current and prior generated release manifests deterministically,
@@ -529,6 +891,25 @@ sections:
         - release
         - reports
         - certification
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - create_release_artifact
+          - write_validation_artifact
+        required_evidence:
+          - release_manifest
+        enforcement_policy_dimension: release_artifact
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_claude_execution_plan:
         description: Validate the generated Claude Code execution plan before Claude
@@ -553,6 +934,25 @@ sections:
         - claude-code
         - multi-agent
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - claude_execution_plan
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_claude_native_integration:
         description: Validate Claude Code native integration files, skills, subagents,
@@ -576,6 +976,24 @@ sections:
         - claude-code
         - executors
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_enforcement_policy:
         description: Validate the universal enforcement policy and a resolved enforcement
@@ -604,6 +1022,25 @@ sections:
         - validation
         - certification
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence:
+          - resolved_enforcement_policy
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_validation_result:
         description: Validate and normalize validator output against the universal
@@ -632,6 +1069,23 @@ sections:
         - reports
         - missions
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: validation_result
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: validation
       validate_mission_event:
         description: Validate a state-hash-bound mission event envelope before mission-controller
@@ -657,6 +1111,24 @@ sections:
         - executors
         - multi-agent
         - claude-code
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence:
+          - mission_state
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_transition_legality:
         description: Validate requested mission phase transition against the transition
@@ -686,6 +1158,26 @@ sections:
         - multi-agent
         - claude-code
         - executors
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence:
+          - mission_state
+          - mission_journal
+          - mission_checkpoint
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_transition_preconditions:
         description: Validate state-bound transition intent, graph legality, and script-produced
@@ -714,6 +1206,26 @@ sections:
         - executors
         - multi-agent
         - claude-code
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence:
+          - mission_state
+          - mission_journal
+          - mission_checkpoint
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
       run_dry_run_certification:
         description: Run adapter-neutral dry-run mission certification checks from
@@ -740,6 +1252,25 @@ sections:
         - reports
         - multi-agent
         - executors
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: dry_run_certification
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: validation
     compiler:
       compile_authority_topology:
@@ -764,6 +1295,24 @@ sections:
         - core
         - executors
         - execution
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       compile_runtime_artifact_topology:
         description: Compile runtime artifact declarations and .ai usages into an
@@ -790,6 +1339,24 @@ sections:
         - gates
         - handoffs
         - revisions
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       compile_adapter_topology:
         description: Compile adapter convention declarations, executor route mappings,
@@ -819,6 +1386,25 @@ sections:
         - source
         - validation
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       collect_source_artifacts:
         description: Collect universal source artifact records, source file hashes,
@@ -847,6 +1433,25 @@ sections:
         - missions
         - execution
         - architecture
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       analyze_typescript_source:
         description: Consume the universal source artifact manifest and emit TypeScript
@@ -876,6 +1481,26 @@ sections:
         - validation
         - reports
         - architecture
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - source_artifact_manifest
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       analyze_nestjs_source:
         description: Consume TypeScript language-adapter evidence and emit NestJS
@@ -906,6 +1531,26 @@ sections:
         - validation
         - reports
         - architecture
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - typescript_source_analysis
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       analyze_safe_structure_change:
         description: Analyze proposed decomposition, deletion, or consolidation changes
@@ -935,6 +1580,26 @@ sections:
         - source
         - validation
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - source_artifact_manifest
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       resolve_enforcement_policy:
         description: Resolve the strongest applicable universal enforcement level,
@@ -962,6 +1627,24 @@ sections:
         - validation
         - certification
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       resolve_mission_mode_policy:
         description: Resolve mission-mode policy in observe mode from mission profile,
@@ -991,6 +1674,25 @@ sections:
         - reports
         - gates
         - executors
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       evaluate_score_decision:
         description: Evaluate observe-mode score vectors against resolved mission-mode
@@ -1021,6 +1723,26 @@ sections:
         - validation
         - reports
         - gates
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - resolved_mission_mode_policy
+        enforcement_policy_dimension: score_decision
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       analyze_architecture_quality:
         description: Analyze architecture quality evidence from source artifacts,
@@ -1058,6 +1780,27 @@ sections:
         - validation
         - reports
         - gates
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - source_artifact_manifest
+          - adapter_topology
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       analyze_global_normalization:
         description: Analyze global normalization evidence from the source artifact
@@ -1094,6 +1837,27 @@ sections:
         - validation
         - reports
         - gates
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - source_artifact_manifest
+          - adapter_topology
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       analyze_prompt_contracts:
         description: Analyze Claude-facing prompt surfaces against the prompt contract
@@ -1122,6 +1886,25 @@ sections:
         - prompts
         - validation
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
       compile_context_bundle:
         description: Compile retrieval-first runtime context bundle and load trace
@@ -1151,6 +1934,27 @@ sections:
         - multi-agent
         - reports
         - prompts
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence:
+          - executor_routes
+          - runtime_artifact_registry
+        enforcement_policy_dimension: context_bundle
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: compiler
     generator:
       bootstrap_runtime:
@@ -1168,6 +1972,7 @@ sections:
         allowed_write_paths:
         - .ai/runtime/**
         - .ai/validation/**
+        - .ai/invocations/**
         required_artifacts:
         - runtime_environment_validation
         - package_manager_state_validation
@@ -1178,6 +1983,28 @@ sections:
         - executors
         - release
         - certification
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - execute_subprocess
+          - install_runtime_dependencies
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence:
+          - runtime_environment_validation
+          - package_manager_state_validation
+        enforcement_policy_dimension: runtime_environment
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: generator
       generate_release_manifest:
         description: Generate a deterministic hash-linked release file manifest from
@@ -1201,6 +2028,25 @@ sections:
         - release
         - reports
         - certification
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - create_release_artifact
+          - write_validation_artifact
+        required_evidence:
+          - package_manifest
+        enforcement_policy_dimension: release_artifact
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: generator
       generate_phase_bundle:
         description: Generate minimal phase context bundle from active mission, phase
@@ -1231,6 +2077,25 @@ sections:
         - multi-agent
         - phases
         - executors
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+        required_evidence:
+          - active_phase_plan
+          - phase_contract
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: generator
       generate_claude_execution_plan:
         description: Generate the Claude Code mission execution plan from the harness
@@ -1254,6 +2119,25 @@ sections:
         - claude-code
         - multi-agent
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: generator
     gate:
       run_gate_check:
@@ -1278,6 +2162,25 @@ sections:
         - gates
         - multi-agent
         - missions
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+        required_evidence:
+          - validation_result
+        enforcement_policy_dimension: gate
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: gate
     handoff:
       prepare_agent_handoff:
@@ -1301,6 +2204,24 @@ sections:
         - handoffs
         - agents
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+        required_evidence:
+          - source_phase_output
+        enforcement_policy_dimension: handoff
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: handoff
     revision:
       create_revision_task:
@@ -1325,6 +2246,25 @@ sections:
         - revisions
         - risk
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+        required_evidence:
+          - failure_result
+        enforcement_policy_dimension: revision_loop
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: revision
       analyze_revision_loop:
         description: Analyze revision retry fingerprints and no-progress signals in
@@ -1350,6 +2290,25 @@ sections:
         - risk
         - multi-agent
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: revision_loop
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: revision
     report:
       collect_phase_report:
@@ -1373,6 +2332,24 @@ sections:
         - reports
         - phases
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_report_artifact
+        required_evidence:
+          - phase_output
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: report
       collect_evidence:
         description: Collect script-produced runtime evidence into validated evidence_manifest_v2
@@ -1404,6 +2381,23 @@ sections:
         - gates
         - handoffs
         - revisions
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_report_artifact
+        required_evidence: []
+        enforcement_policy_dimension: evidence_manifest
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: report
       generate_final_mission_report:
         description: Generate the final mission report from collected executor/script
@@ -1433,6 +2427,24 @@ sections:
         - missions
         - multi-agent
         - agents
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_report_artifact
+        required_evidence:
+          - evidence_index
+        enforcement_policy_dimension: report_claim
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: report
       collect_runtime_telemetry:
         description: Collect runtime telemetry events from mission journals, validation
@@ -1460,6 +2472,25 @@ sections:
         - missions
         - multi-agent
         - executors
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+          - write_report_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: telemetry_replay
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: report
     mission_controller:
       initialize_mission:
@@ -1484,6 +2515,27 @@ sections:
         - multi-agent
         - claude-code
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - mutate_mission_state
+          - append_mission_journal
+          - create_checkpoint
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: mission_controller
       inspect_mission_state:
         description: Inspect authoritative mission runtime state without mutating
@@ -1509,6 +2561,25 @@ sections:
         - multi-agent
         - claude-code
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+          - write_report_artifact
+        required_evidence:
+          - mission_state
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: mission_controller
       resume_mission:
         description: Resume an interrupted mission by validating mission state, append-only
@@ -1540,6 +2611,30 @@ sections:
         - multi-agent
         - claude-code
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - mutate_mission_state
+          - append_mission_journal
+          - create_checkpoint
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence:
+          - mission_state
+          - mission_journal
+          - mission_checkpoint
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: mission_controller
       advance_mission:
         description: Apply a validated state-hash-bound mission event through the
@@ -1572,6 +2667,30 @@ sections:
         - multi-agent
         - claude-code
         - reports
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - mutate_mission_state
+          - append_mission_journal
+          - create_checkpoint
+          - write_runtime_artifact
+          - write_validation_artifact
+        required_evidence:
+          - mission_state
+          - mission_journal
+          - mission_checkpoint
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: mission_controller
     invocation:
       invoke_route:
@@ -1584,12 +2703,15 @@ sections:
         produced_outputs:
         - route_invocation_result
         - route_output_validation_result
+        - normalized_route_invocation_v2
+        - normalized_route_output_v2
         allowed_write_paths:
         - .ai/validation/**
         - .ai/reports/**
         - .ai/missions/**
         - .ai/bundles/**
         - .ai/topologies/**
+        - .ai/invocations/**
         required_artifacts: []
         lifecycle_hooks:
         - before_mission_start
@@ -1602,6 +2724,27 @@ sections:
         - claude-code
         - missions
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - claude_code
+          - central_executor
+          - mission_controller
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - execute_subprocess
+          - write_validation_artifact
+          - write_report_artifact
+          - write_runtime_artifact
+        required_evidence: []
+        enforcement_policy_dimension: route_invocation_output
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
         executor_type: invocation
     bundle:
       generate_mission_bundle:
@@ -1624,6 +2767,24 @@ sections:
         - missions
         - agents
         - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs: []
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_runtime_artifact
+        required_evidence:
+          - mission_definition
+        enforcement_policy_dimension: mission_transition
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_wrapper_ready
         executor_type: bundle
 validation:
   required_checks:
