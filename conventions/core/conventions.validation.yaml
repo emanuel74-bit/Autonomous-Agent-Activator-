@@ -183,9 +183,11 @@ sections:
     fail_when:
     - semantic_completeness_validation_failed
   - step_id: AGGREGATE_RESULTS
-    action: calculate
+    action: execute_route
+    input: aggregate_validation_results
     fail_when:
-    - any_error_or_blocking_failure
+    - validation_result_aggregation_failed
+    - aggregate_machine_decision_block
   package_validation_policy:
     must_pass:
     - yaml_parse

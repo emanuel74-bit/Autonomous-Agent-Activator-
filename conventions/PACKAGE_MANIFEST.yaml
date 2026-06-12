@@ -1,10 +1,10 @@
 package_manifest:
   generated_for: Autonomous Agent Activator conventions system
   milestone: phase_20_dry_run_certification_complete
-  yaml_file_count: 202
-  typescript_script_file_count: 63
+  yaml_file_count: 204
+  typescript_script_file_count: 66
   json_file_count: 3
-  total_file_count: 270
+  total_file_count: 275
   root_folder: conventions/
   latest_package: conventions_dry_run_completion_marker_generic_rename.zip
   dry_run_certification_completion:
@@ -213,6 +213,7 @@ package_manifest:
   - scripts/analyze-revision-loop.ts
   - scripts/analyze-safe-structure-change.ts
   - scripts/analyze-typescript-source.ts
+  - scripts/aggregate-validation-results.ts
   - scripts/bootstrap-runtime.ts
   - scripts/collect-evidence.ts
   - scripts/collect-phase-report.ts
@@ -236,6 +237,7 @@ package_manifest:
   - scripts/invoke-route.ts
   - scripts/lib/common.ts
   - scripts/mission-controller-common.ts
+  - scripts/normalize-validation-result.ts
   - scripts/.npmrc
   - scripts/package.json
   - scripts/package-lock.json
@@ -272,6 +274,7 @@ package_manifest:
   - scripts/validate-transition-legality.ts
   - scripts/validate-transition-preconditions.ts
   - scripts/validate-validation-result.ts
+  - scripts/validation-result-common.ts
   - scripts/verify-scripts.ts
   - source/conventions.source-artifact-model.yaml
   - telemetry/conventions.runtime-telemetry.yaml
@@ -291,7 +294,9 @@ package_manifest:
   - triggers/conventions.trigger-validation.yaml
   - triggers/conventions.triggers.yaml
   - validation/conventions.enforcement-resolution-schema.yaml
+  - validation/conventions.validation-result-aggregate-schema.yaml
   - validation/conventions.validation-result-contract.yaml
+  - validation/conventions.validation-result-schema-v2.yaml
   typescript_scripts:
   - scripts/advance-mission.ts
   - scripts/analyze-architecture-quality.ts
@@ -301,6 +306,8 @@ package_manifest:
   - scripts/analyze-revision-loop.ts
   - scripts/analyze-safe-structure-change.ts
   - scripts/analyze-typescript-source.ts
+  - scripts/aggregate-validation-results.ts
+  - scripts/bootstrap-runtime.ts
   - scripts/collect-evidence.ts
   - scripts/collect-phase-report.ts
   - scripts/collect-runtime-telemetry.ts
@@ -322,6 +329,7 @@ package_manifest:
   - scripts/invoke-route.ts
   - scripts/lib/common.ts
   - scripts/mission-controller-common.ts
+  - scripts/normalize-validation-result.ts
   - scripts/prepare-agent-handoff.ts
   - scripts/resolve-enforcement-policy.ts
   - scripts/resolve-mission-mode-policy.ts
@@ -338,6 +346,7 @@ package_manifest:
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts
   - scripts/validate-mission-event.ts
+  - scripts/validate-package-manager-state.ts
   - scripts/validate-phase-bundle.ts
   - scripts/validate-phase-output.ts
   - scripts/validate-references.ts
@@ -347,11 +356,13 @@ package_manifest:
   - scripts/validate-route-invocation.ts
   - scripts/validate-route-output.ts
   - scripts/validate-runtime-artifacts.ts
+  - scripts/validate-runtime-environment.ts
   - scripts/validate-runtime-telemetry.ts
   - scripts/validate-semantic-completeness.ts
   - scripts/validate-transition-legality.ts
   - scripts/validate-transition-preconditions.ts
   - scripts/validate-validation-result.ts
+  - scripts/validation-result-common.ts
   - scripts/verify-scripts.ts
   dry_run_fixture_files:
   - certification/fixtures/bugfix.validation-only.fixture.yaml

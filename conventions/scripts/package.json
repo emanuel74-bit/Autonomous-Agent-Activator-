@@ -49,6 +49,8 @@
     "validate:transition-legality": "tsx validate-transition-legality.ts",
     "validate:transition-preconditions": "tsx validate-transition-preconditions.ts",
     "validate:validation-result": "tsx validate-validation-result.ts",
+    "normalize:validation-result": "tsx normalize-validation-result.ts",
+    "aggregate:validation-results": "tsx aggregate-validation-results.ts",
     "collect:source-artifacts": "tsx collect-source-artifacts.ts",
     "analyze:typescript-source": "tsx analyze-typescript-source.ts",
     "analyze:nestjs-source": "tsx analyze-nestjs-source.ts",

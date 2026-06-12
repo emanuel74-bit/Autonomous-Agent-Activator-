@@ -1043,16 +1043,14 @@ sections:
         production_readiness: v2_wrapper_ready
         executor_type: validation
       validate_validation_result:
-        description: Validate and normalize validator output against the universal
-          validation result contract while preserving existing validator pass/fail
-          policy during rollout.
+        description: Validate validation result v2 output or compatibility-check a
+          legacy result without writing the official normalized artifact.
         script: scripts/validate-validation-result.ts
         required_inputs:
         - validation_result
         - validation_result_contract
         produced_outputs:
         - validation_result_contract_check
-        - normalized_validation_result
         allowed_write_paths:
         - .ai/validation/**
         required_artifacts: []
@@ -1073,7 +1071,12 @@ sections:
         allowed_callers:
           - invoke_route
           - central_executor
-        optional_inputs: []
+        optional_inputs:
+          - validator_route_id
+          - subject
+          - enforcement_level
+          - mission_id
+          - phase_id
         forbidden_inputs:
           - script
           - script_path
@@ -1083,6 +1086,103 @@ sections:
           - read_workspace
           - write_validation_artifact
         required_evidence: []
+        enforcement_policy_dimension: validation_result
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
+        executor_type: validation
+      normalize_validation_result:
+        description: Normalize legacy or v1 validator output into the authoritative
+          blocking-aware validation result v2 artifact.
+        script: scripts/normalize-validation-result.ts
+        required_inputs:
+        - validation_result
+        - validation_result_contract
+        produced_outputs:
+        - normalized_validation_result_v2
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts: []
+        lifecycle_hooks:
+        - after_phase_output
+        - on_gate_check
+        - on_validation_failure
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - core
+        - executors
+        - gates
+        - reports
+        - missions
+        - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs:
+          - validator_route_id
+          - subject
+          - enforcement_level
+          - mission_id
+          - phase_id
+          - timestamp
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence: []
+        enforcement_policy_dimension: validation_result
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
+        executor_type: validation
+      aggregate_validation_results:
+        description: Aggregate validated v2 results into one deterministic
+          blocking-aware decision artifact.
+        script: scripts/aggregate-validation-results.ts
+        required_inputs:
+        - normalized_validation_results_v2
+        - validation_result_aggregate_schema
+        produced_outputs:
+        - validation_result_aggregate
+        allowed_write_paths:
+        - .ai/validation/**
+        required_artifacts:
+        - normalized_validation_result_v2
+        lifecycle_hooks:
+        - after_phase_output
+        - on_gate_check
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - core
+        - gates
+        - reports
+        - missions
+        - multi-agent
+        route_version: "2.0"
+        allowed_callers:
+          - invoke_route
+          - central_executor
+        optional_inputs:
+          - aggregate_id
+          - enforcement_level
+          - mission_id
+          - phase_id
+          - timestamp
+        forbidden_inputs:
+          - script
+          - script_path
+          - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+          - read_workspace
+          - write_validation_artifact
+        required_evidence:
+        - normalized_validation_result_v2
         enforcement_policy_dimension: validation_result
         legacy_normalization_expiration: before_production_certification
         production_readiness: v2_required

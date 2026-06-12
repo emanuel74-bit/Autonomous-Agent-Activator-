@@ -1,0 +1,80 @@
+version: '2.0'
+file:
+  name: conventions.validation-result-aggregate-schema.yaml
+  path: validation/conventions.validation-result-aggregate-schema.yaml
+  role: validation_result_aggregate_v2_schema
+  executability: schema
+purpose: Define the deterministic aggregate artifact produced from validated
+  validation result v2 inputs.
+ownership:
+  owns:
+  - validation_result_aggregate_v2_schema
+  - validation_result_aggregate_decision_rules
+  does_not_own:
+  - individual_validation_result_shape
+  - specialized_validator_policy
+  - mission_transition_authority
+activation:
+  mode: on_validation_result_aggregation
+  activates_when:
+  - multiple_validation_results_ready
+  skips_when: []
+inputs:
+  required:
+  - normalized_validation_results_v2
+  optional:
+  - aggregate_id
+  - mission_id
+  - phase_id
+outputs:
+  produces:
+  - validation_result_aggregate_v2
+dependencies:
+  required_files:
+  - validation/conventions.validation-result-contract.yaml
+  - validation/conventions.validation-result-schema-v2.yaml
+  optional_files: []
+sections:
+  required_fields:
+  - artifact
+  - schema_version
+  - aggregate_id
+  - subject
+  - status
+  - severity
+  - blocking
+  - enforcement_level
+  - machine_decision
+  - result_count
+  - result_refs
+  - failure_codes
+  - evidence_refs
+  - artifact_refs
+  - remediation_hint
+  - timestamp
+  - input_hash
+  - output_hash
+  decision_precedence:
+  - block
+  - revise
+  - observe_failure
+  - continue_with_warning
+  - continue
+  - not_applicable
+  aggregation_rules:
+  - aggregate_blocking_is_true_when_any_input_is_blocking
+  - aggregate_machine_decision_uses_strongest_input_or_aggregate_enforcement_decision
+  - aggregate_status_preserves_failed_or_blocked_factual_outcomes
+  - aggregate_failure_codes_are_ordered_unique_input_failure_codes
+  - aggregate_refs_are_deduplicated_by_canonical_content
+  - input_hash_covers_ordered_input_result_hashes
+  - output_hash_covers_aggregate_without_output_hash
+validation:
+  required_checks:
+  - aggregate_required_fields_present
+  - aggregate_decision_matches_inputs
+  - aggregate_hashes_match
+  fail_conditions:
+  - validation_aggregate_shape_invalid
+  - validation_aggregate_decision_invalid
+  - validation_aggregate_hash_mismatch

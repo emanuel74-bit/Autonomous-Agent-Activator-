@@ -1,0 +1,128 @@
+version: '2.0'
+file:
+  name: conventions.validation-result-schema-v2.yaml
+  path: validation/conventions.validation-result-schema-v2.yaml
+  role: universal_validation_result_v2_schema
+  executability: schema
+purpose: Define field-level shape and consistency constraints for normalized
+  validation result v2 artifacts.
+ownership:
+  owns:
+  - validation_result_v2_field_schema
+  - validation_result_v2_consistency_rules
+  does_not_own:
+  - validation_business_rules
+  - enforcement_level_precedence
+  - aggregation_execution
+activation:
+  mode: on_validation_result_v2
+  activates_when:
+  - normalized_validation_result_v2_produced
+  - normalized_validation_result_v2_consumed
+  skips_when: []
+inputs:
+  required:
+  - normalized_validation_result_v2
+  optional: []
+outputs:
+  produces:
+  - validation_result_v2_schema_requirements
+dependencies:
+  required_files:
+  - validation/conventions.validation-result-contract.yaml
+  - policy/conventions.enforcement-policy.yaml
+  optional_files: []
+sections:
+  required_fields:
+    contract_version:
+      type: literal
+      value: '2.0'
+    validation_id:
+      type: non_empty_string
+    validator_route_id:
+      type: declared_executor_route_id
+    subject:
+      type: object
+      required_fields:
+      - subject_type
+      - subject_id
+      optional_fields:
+      - path
+      - hash
+      - version
+    status:
+      type: enum
+      values:
+      - passed
+      - passed_with_warnings
+      - failed
+      - blocked
+      - not_applicable
+    severity:
+      type: enum
+      values:
+      - info
+      - warning
+      - error
+      - critical
+    blocking:
+      type: boolean
+    enforcement_level:
+      type: enum
+      values:
+      - observe
+      - warn
+      - enforce
+      - certify
+    issues:
+      type: issue_record_list
+    evidence_refs:
+      type: evidence_reference_list
+    artifact_refs:
+      type: artifact_reference_list
+    failure_codes:
+      type: ordered_unique_string_list
+    remediation_hint:
+      type: non_empty_string
+    machine_decision:
+      type: enum
+      values:
+      - continue
+      - continue_with_warning
+      - observe_failure
+      - revise
+      - block
+      - not_applicable
+    timestamp:
+      type: iso_8601_utc_timestamp
+    input_hash:
+      type: lowercase_sha256
+    output_hash:
+      type: lowercase_sha256
+  optional_fields:
+    mission_id:
+      type: non_empty_string
+    phase_id:
+      type: non_empty_string
+    source_script_id:
+      type: non_empty_string
+    source_status:
+      type: non_empty_string
+    summary:
+      type: object
+  consistency_rules:
+  - status_severity_and_failure_codes_are_consistent
+  - blocking_and_machine_decision_match_status_and_enforcement_level
+  - validator_route_id_resolves_in_central_executor_route_map
+  - evidence_and_artifact_refs_are_deduplicated_by_canonical_path
+  - input_hash_matches_normalization_inputs
+  - output_hash_matches_result_without_output_hash
+validation:
+  required_checks:
+  - every_required_field_is_present
+  - every_field_matches_declared_type
+  - consistency_rules_pass
+  fail_conditions:
+  - validation_result_v2_required_field_missing
+  - validation_result_v2_field_invalid
+  - validation_result_v2_consistency_failure

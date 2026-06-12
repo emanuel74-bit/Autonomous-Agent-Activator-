@@ -94,6 +94,38 @@ sections:
     lifecycle: generated_runtime_output
     write_mode: single_writer_unless_append_or_aggregate_declared
     required: context_dependent
+  - artifact_id: ai_normalized_validation_result_v2_yaml
+    path: .ai/validation/normalized/{validation_id}.yaml
+    artifact_type: runtime_artifact
+    schema: validation/conventions.validation-result-schema-v2.yaml
+    producer: normalize_validation_result_route
+    producer_routes:
+    - normalize_validation_result
+    consumers:
+    - validation/conventions.validation-result-contract.yaml
+    - core/conventions.validation.yaml
+    - gates/conventions.gates.yaml
+    - reports/conventions.report-validation.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: before_v2_validation_result_consumption
+  - artifact_id: ai_validation_result_aggregate_yaml
+    path: .ai/validation/validation-result-aggregate.yaml
+    artifact_type: runtime_artifact
+    schema: validation/conventions.validation-result-aggregate-schema.yaml
+    producer: aggregate_validation_results_route
+    producer_routes:
+    - aggregate_validation_results
+    consumers:
+    - core/conventions.validation.yaml
+    - gates/conventions.gates.yaml
+    - missions/conventions.mission-state.yaml
+    - reports/conventions.report-validation.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: aggregate
+    required: before_aggregate_validation_decision
   - artifact_id: ai_invocations_glob
     path: .ai/invocations/**
     artifact_type: glob

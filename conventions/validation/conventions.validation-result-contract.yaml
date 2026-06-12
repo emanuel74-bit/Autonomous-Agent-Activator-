@@ -1,72 +1,95 @@
-version: '1.0'
+version: '2.0'
 file:
   name: conventions.validation-result-contract.yaml
   path: validation/conventions.validation-result-contract.yaml
   role: universal_validation_result_contract
   executability: schema
-purpose: Define the normalized validation result shape used by validators, gates, mission control, and reports without changing existing validator pass/fail policy during rollout.
+purpose: Define the blocking-aware, enforcement-sensitive validation result v2
+  contract used by validators, gates, mission control, aggregation, and reports.
 ownership:
   owns:
   - universal_validation_result_contract
-  - validation_result_normalization_rules
+  - validation_result_v2_normalization_rules
   - validation_status_semantics
   - validation_issue_severity_semantics
   - validation_evidence_reference_contract
+  - validation_machine_decision_semantics
   does_not_own:
   - specialized_validator_business_rules
   - validator_threshold_policy
   - route_output_contract
   - mission_transition_decisions
+  - global_validation_aggregation_flow
 activation:
   mode: on_validation_result
   activates_when:
   - validator_result_produced
   - validator_result_consumed_by_gate_or_report
-  - validator_result_normalization_required
+  - validation_result_normalization_required
+  - validation_results_aggregated
   skips_when:
   - no_validation_result_available
 inputs:
   required:
   - validation_result
   optional:
-  - route_id
+  - validator_route_id
+  - subject
   - mission_id
   - phase_id
+  - enforcement_level
   - evidence_manifest
 outputs:
   produces:
-  - normalized_validation_result
+  - normalized_validation_result_v2
   - validation_result_contract_check
-  - validation_result_contract_warnings
+  - validation_result_aggregate
 dependencies:
   required_files:
   - core/conventions.file-contract.yaml
   - core/conventions.validation.yaml
   - executors/conventions.executor-contract.yaml
   - executors/conventions.executor-routes.yaml
+  - policy/conventions.enforcement-policy.yaml
+  - validation/conventions.validation-result-schema-v2.yaml
   optional_files:
   - reports/conventions.report-schemas.yaml
   - reports/conventions.runtime-artifacts.yaml
 sections:
   rollout:
-    mode: normalize_observe
-    policy_change_allowed: false
-    validator_decision_authority: preserve_existing_validator_status
+    mode: observe_warn_enforce
+    policy_change_allowed: true_through_declared_enforcement_level_only
     malformed_shape_behavior: fail_closed
-    legacy_script_result_behavior: normalize_without_policy_change
+    legacy_script_result_behavior:
+      observe: normalize_with_warning
+      warn: normalize_with_warning
+      enforce: normalize_only_when_expiration_not_reached
+      certify: reject
+    legacy_normalization_expiration: before_production_certification
   universal_validation_result_contract:
-    contract_version: '1.0'
+    contract_version: '2.0'
+    schema: validation/conventions.validation-result-schema-v2.yaml
     required_fields:
+    - contract_version
     - validation_id
+    - validator_route_id
+    - subject
     - status
     - severity
     - blocking
+    - enforcement_level
     - issues
-    - evidence
+    - evidence_refs
+    - artifact_refs
+    - failure_codes
+    - remediation_hint
+    - machine_decision
+    - timestamp
+    - input_hash
+    - output_hash
     optional_fields:
     - mission_id
     - phase_id
-    - route_id
     - source_script_id
     - source_status
     - summary
@@ -81,6 +104,51 @@ sections:
     - warning
     - error
     - critical
+    allowed_enforcement_levels:
+    - observe
+    - warn
+    - enforce
+    - certify
+    allowed_machine_decisions:
+    - continue
+    - continue_with_warning
+    - observe_failure
+    - revise
+    - block
+    - not_applicable
+  result_semantics:
+    status: factual_validation_outcome
+    severity: highest_factual_issue_severity
+    blocking: runtime_progress_decision_after_enforcement_policy
+    machine_decision: deterministic_action_after_status_severity_and_enforcement
+    failure_codes: ordered_unique_error_and_critical_issue_codes
+    remediation_hint: actionable_non_empty_text_or_explicit_no_remediation_required
+  machine_decision_rules:
+    passed:
+      blocking: false
+      machine_decision: continue
+    passed_with_warnings:
+      blocking: false
+      machine_decision: continue_with_warning
+    not_applicable:
+      blocking: false
+      machine_decision: not_applicable
+    failed:
+      observe:
+        blocking: false
+        machine_decision: observe_failure
+      warn:
+        blocking: false
+        machine_decision: observe_failure
+      enforce:
+        blocking: true
+        machine_decision: revise
+      certify:
+        blocking: true
+        machine_decision: block
+    blocked:
+      blocking: true
+      machine_decision: block
   legacy_script_result_normalization:
     accepted_source_shape:
       required_fields:
@@ -94,6 +162,8 @@ sections:
       - fail
     mapping:
       validation_id: script_id
+      validator_route_id: explicit_route_id_or_script_id_normalized_to_route_id
+      subject: explicit_subject_or_validator_output_subject
       source_script_id: script_id
       source_status: status
       status:
@@ -102,8 +172,13 @@ sections:
         fail: failed
       issues: errors_plus_warnings_plus_info
       severity: highest_issue_severity_or_info
-      blocking: true_when_status_fail_or_error_or_critical_issue_present
-      evidence: summary.evidence_when_present_else_empty_list
+      evidence_refs: summary.evidence_when_present_else_empty_list
+      artifact_refs: outputs_when_present_else_empty_list
+      failure_codes: ordered_unique_error_and_critical_issue_codes
+      remediation_hint: explicit_hint_or_derived_from_failure_codes
+      enforcement_level: explicit_level_or_observe
+      machine_decision: derive_from_machine_decision_rules
+      blocking: derive_from_machine_decision_rules
   issue_contract:
     required_fields:
     - severity
@@ -112,6 +187,7 @@ sections:
     optional_fields:
     - file
     - detail
+    - remediation_hint
     code_policy: non_empty_string
     message_policy: non_empty_string
   evidence_reference_contract:
@@ -123,16 +199,33 @@ sections:
     - hash
     - claim_id
     path_policy: non_empty_string_or_runtime_artifact_path
+  artifact_reference_contract:
+    required_fields:
+    - path
+    optional_fields:
+    - artifact_id
+    - producer_route
+    - hash
+    path_policy: non_empty_runtime_artifact_path
+  hash_contract:
+    input_hash: sha256_of_canonical_normalization_inputs
+    output_hash: sha256_of_canonical_result_without_output_hash
+    canonicalization: recursively_sorted_object_keys_preserve_array_order
 validation:
   required_checks:
-  - validation_result_has_required_shape_or_legacy_script_result_shape
-  - validation_status_is_known
+  - validation_result_has_v2_shape_or_normalizable_legacy_shape
+  - validation_status_severity_and_enforcement_are_known
   - issue_entries_have_severity_code_message
-  - evidence_entries_have_type_and_path
-  - normalization_preserves_source_status
+  - evidence_and_artifact_references_are_valid
+  - failure_codes_match_blocking_issues
+  - machine_decision_and_blocking_match_policy
+  - input_and_output_hashes_match_canonical_content
+  - certification_rejects_legacy_only_results
   fail_conditions:
   - malformed_validation_result_shape
   - unknown_validation_status
   - invalid_issue_entry
-  - invalid_evidence_entry
-  - normalization_changes_existing_validator_policy
+  - invalid_evidence_or_artifact_reference
+  - validation_result_policy_mismatch
+  - validation_result_hash_mismatch
+  - legacy_validation_result_used_for_certification
