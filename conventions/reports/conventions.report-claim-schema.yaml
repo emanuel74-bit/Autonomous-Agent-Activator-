@@ -27,6 +27,11 @@ inputs:
 outputs:
   produces:
   - report_claim_schema_v1_validation
+dependencies:
+  required_files:
+  - reports/conventions.evidence-manifest.yaml
+  optional_files:
+  - reports/conventions.claim-evidence-strength.yaml
 sections:
   report_claim_schema_v1:
     schema_version: '1.0'
@@ -62,6 +67,17 @@ sections:
     - claim_status_is_not_applicable
     - explicit_not_applicable_reason
     - evidence_refs_empty_or_omitted
+  claim_evidence_strength_extension:
+    authority: reports/conventions.claim-evidence-strength.yaml
+    required_when_strength_validated:
+    - claim_strength
+    - required_evidence_strength
+    - strongest_evidence_strength
+    - strength_validation_status
+    rollout_mode: observe
+    compatibility:
+      claims_without_strength_fields: accepted_until_claim_strength_validation_runs
+      insufficient_strength: warning_non_blocking
   narrative_summary_contract:
     required:
     - summary_source_is_typed_report_claims
@@ -108,3 +124,4 @@ rollout:
   mode: enforce_for_final_report_validation
   compatibility:
     legacy_report_claims_without_schema: invalid_for_final_report
+    claim_evidence_strength: observe_until_report_truth_hardening

@@ -652,6 +652,100 @@ sections:
         legacy_normalization_expiration: before_production_certification
         production_readiness: v2_wrapper_ready
         executor_type: validation
+      validate_evidence_strength:
+        description: Validate evidence strength classifications against the current
+          evidence manifest, artifact hashes, route provenance, and deterministic
+          classification rules.
+        script: scripts/validate-evidence-strength.ts
+        required_inputs:
+        - evidence_manifest_v2
+        - evidence_strength_classification
+        - evidence_strength_contract
+        produced_outputs:
+        - evidence_strength_validation
+        allowed_write_paths:
+        - .ai/evidence/**
+        - .ai/validation/**
+        required_artifacts:
+        - evidence_strength_classification
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - multi-agent
+        - missions
+        route_version: "2.0"
+        allowed_callers:
+        - invoke_route
+        - central_executor
+        optional_inputs:
+        - manifest
+        - classification
+        forbidden_inputs:
+        - script
+        - script_path
+        - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+        - read_workspace
+        - write_validation_artifact
+        - write_runtime_artifact
+        required_evidence:
+        - evidence_manifest_v2
+        enforcement_policy_dimension: evidence_manifest
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
+        executor_type: validation
+      validate_claim_evidence_strength:
+        description: Evaluate report claims against classified evidence strength in
+          observe rollout without weakening existing report schema validation.
+        script: scripts/validate-claim-evidence-strength.ts
+        required_inputs:
+        - report_claims
+        - evidence_manifest_v2
+        - evidence_strength_classification
+        - claim_evidence_strength_policy
+        produced_outputs:
+        - claim_evidence_strength_validation
+        allowed_write_paths:
+        - .ai/reports/**
+        - .ai/validation/**
+        required_artifacts:
+        - evidence_strength_classification
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - multi-agent
+        - missions
+        route_version: "2.0"
+        allowed_callers:
+        - invoke_route
+        - central_executor
+        optional_inputs:
+        - report
+        - manifest
+        - classification
+        - enforcement_level
+        forbidden_inputs:
+        - script
+        - script_path
+        - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+        - read_workspace
+        - write_validation_artifact
+        - write_report_artifact
+        required_evidence:
+        - evidence_strength_classification
+        enforcement_policy_dimension: evidence_manifest
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
+        executor_type: validation
       validate_report_evidence:
         description: Validate evidence_manifest_v2 and report evidence references
           before report consumption.
@@ -2495,6 +2589,52 @@ sections:
           - read_workspace
           - write_report_artifact
         required_evidence: []
+        enforcement_policy_dimension: evidence_manifest
+        legacy_normalization_expiration: before_production_certification
+        production_readiness: v2_required
+        executor_type: report
+      classify_evidence_strength:
+        description: Classify evidence manifest entries as weak, medium, strong, or
+          conclusive from integrity, route provenance, directness, outcome, and
+          certification signals.
+        script: scripts/classify-evidence-strength.ts
+        required_inputs:
+        - evidence_manifest_v2
+        - evidence_strength_contract
+        produced_outputs:
+        - evidence_strength_classification
+        allowed_write_paths:
+        - .ai/evidence/**
+        - .ai/validation/**
+        required_artifacts:
+        - evidence_manifest_v2
+        lifecycle_hooks:
+        - after_phase_output
+        - before_mission_complete
+        failure_behavior: block
+        consumers:
+        - reports
+        - multi-agent
+        - missions
+        - gates
+        route_version: "2.0"
+        allowed_callers:
+        - invoke_route
+        - central_executor
+        optional_inputs:
+        - manifest
+        - timestamp
+        forbidden_inputs:
+        - script
+        - script_path
+        - script_path_override
+        output_schema: executors/conventions.route-output-schema-v2.yaml
+        side_effects:
+        - read_workspace
+        - write_runtime_artifact
+        - write_validation_artifact
+        required_evidence:
+        - evidence_manifest_v2
         enforcement_policy_dimension: evidence_manifest
         legacy_normalization_expiration: before_production_certification
         production_readiness: v2_required

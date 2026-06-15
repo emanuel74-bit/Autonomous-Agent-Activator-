@@ -1828,6 +1828,50 @@ sections:
     lifecycle: generated_runtime_output
     write_mode: single_writer_unless_append_or_aggregate_declared
     required: context_dependent
+  - artifact_id: ai_evidence_evidence_strength_classification_yaml
+    path: .ai/evidence/evidence-strength-classification.yaml
+    artifact_type: runtime_artifact
+    schema: reports/conventions.evidence-strength.yaml
+    producer: classify_evidence_strength
+    producer_routes:
+    - classify_evidence_strength
+    consumers:
+    - validate_evidence_strength
+    - validate_claim_evidence_strength
+    - reports/conventions.report-validation.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer
+    required: after_evidence_manifest_collection
+  - artifact_id: ai_evidence_evidence_strength_validation_yaml
+    path: .ai/evidence/evidence-strength-validation.yaml
+    artifact_type: runtime_artifact
+    schema: evidence_strength_validation_schema
+    producer: validate_evidence_strength
+    producer_routes:
+    - validate_evidence_strength
+    consumers:
+    - validate_claim_evidence_strength
+    - reports/conventions.report-validation.yaml
+    scope: mission_runtime
+    lifecycle: generated_validation_output
+    write_mode: single_writer
+    required: before_claim_evidence_strength_validation
+  - artifact_id: ai_evidence_outputs_glob
+    path: .ai/evidence/**
+    artifact_type: runtime_artifact_glob
+    schema: evidence_strength_runtime_outputs
+    producer: evidence_strength_executor_routes
+    producer_routes:
+    - classify_evidence_strength
+    - validate_evidence_strength
+    consumers:
+    - reports/conventions.evidence-strength.yaml
+    - reports/conventions.claim-evidence-strength.yaml
+    scope: mission_runtime
+    lifecycle: generated_runtime_output
+    write_mode: single_writer_unless_append_or_aggregate_declared
+    required: context_dependent
   - artifact_id: ai_reports_evidence_manifest_yaml
     path: .ai/reports/evidence-manifest.yaml
     artifact_type: report_output
@@ -1884,6 +1928,21 @@ sections:
     lifecycle: generated_report_output
     write_mode: single_writer
     required: before_final_mission_report
+  - artifact_id: ai_reports_claim_evidence_strength_validation_yaml
+    path: .ai/reports/claim-evidence-strength-validation.yaml
+    artifact_type: report_output
+    schema: reports/conventions.claim-evidence-strength.yaml
+    producer: validate_claim_evidence_strength
+    producer_routes:
+    - validate_claim_evidence_strength
+    consumers:
+    - reports/conventions.report-validation.yaml
+    - missions/conventions.missions.yaml
+    - multi-agent/conventions.alpha-controller.yaml
+    scope: mission_runtime
+    lifecycle: generated_validation_output
+    write_mode: single_writer
+    required: after_final_mission_report_generation
   - artifact_id: ai_reports_final_mission_report_yaml
     path: .ai/reports/final-mission-report.yaml
     artifact_type: report_output

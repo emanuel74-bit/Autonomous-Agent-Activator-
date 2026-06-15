@@ -1,0 +1,147 @@
+version: '1.0'
+file:
+  name: conventions.claim-evidence-strength.yaml
+  path: reports/conventions.claim-evidence-strength.yaml
+  role: claim_evidence_strength_policy
+  executability: policy
+purpose: Define the minimum classified evidence strength required to support each
+  report claim class.
+ownership:
+  owns:
+  - claim_strength_vocabulary
+  - claim_minimum_evidence_strength_matrix
+  - claim_evidence_strength_decision_rules
+  - claim_strength_validation_result
+  does_not_own:
+  - evidence_strength_classification
+  - final_report_claim_shape
+  - evidence_manifest_collection
+  - production_certification_execution
+activation:
+  mode: on_claim_evidence_strength_validation
+  activates_when:
+  - report_claims_reference_classified_evidence
+  - final_report_validation_runs
+  skips_when: []
+inputs:
+  required:
+  - report_claims
+  - evidence_manifest_v2
+  - evidence_strength_classification
+  optional:
+  - enforcement_level
+outputs:
+  produces:
+  - claim_evidence_strength_validation_result
+dependencies:
+  required_files:
+  - reports/conventions.report-claim-schema.yaml
+  - reports/conventions.evidence-strength.yaml
+  - reports/conventions.evidence-manifest.yaml
+  - validation/conventions.validation-result-contract.yaml
+  optional_files: []
+sections:
+  claim_strength_vocabulary:
+    informational:
+      minimum_evidence_strength: weak
+      meaning: Contextual claim that does not authorize workflow or production action.
+    operational:
+      minimum_evidence_strength: medium
+      meaning: Claim used for workflow summaries or non-production decisions.
+    strong:
+      minimum_evidence_strength: strong
+      meaning: Claim about architecture, behavior preservation, contracts, boundaries,
+        dependencies, or enforced correctness.
+    production_readiness:
+      minimum_evidence_strength: conclusive
+      meaning: Claim that the system, release, route, mission, or behavior is ready
+        for production use.
+  claim_type_defaults:
+    manifest_integrity: operational
+    validation: operational
+    scoring: operational
+    revision: operational
+    transition: operational
+    context: operational
+    telemetry: operational
+    telemetry_validation: strong
+    prompt_contract: strong
+    safe_structure: strong
+    architecture: strong
+    architecture_quality: strong
+    global_normalization: strong
+    contract: strong
+    boundary: strong
+    dependency: strong
+    behavior_preservation: strong
+    dry_run_certification: strong
+    certification: production_readiness
+    release_readiness: production_readiness
+    production_readiness: production_readiness
+    unknown: informational
+  minimum_strength_matrix:
+    informational:
+      accepted_evidence_strengths:
+      - weak
+      - medium
+      - strong
+      - conclusive
+    operational:
+      accepted_evidence_strengths:
+      - medium
+      - strong
+      - conclusive
+    strong:
+      accepted_evidence_strengths:
+      - strong
+      - conclusive
+    production_readiness:
+      accepted_evidence_strengths:
+      - conclusive
+  aggregation_policy:
+    rule: A supported claim passes when at least one cited evidence item meets the
+      minimum strength and every cited item resolves to the evidence manifest.
+    prohibitions:
+    - multiple_weak_items_do_not_combine_into_medium
+    - multiple_medium_items_do_not_combine_into_strong
+    - multiple_strong_items_do_not_combine_into_conclusive
+    - unsupported_or_unresolved_refs_never_raise_claim_strength
+  claim_extension_contract:
+    required_when_strength_validated:
+    - claim_strength
+    - required_evidence_strength
+    - strongest_evidence_strength
+    - strength_validation_status
+    allowed_strength_validation_statuses:
+    - passed
+    - failed
+    - not_applicable
+  decision_rules:
+  - id: CLAIM-STRENGTH-PRODUCTION-READINESS
+    condition: production_readiness_claim_lacks_conclusive_evidence
+    result: fail
+    failure_code: CLAIM_EVIDENCE_STRENGTH_INSUFFICIENT
+  - id: CLAIM-STRENGTH-ARCHITECTURE
+    condition: strong_or_architecture_claim_lacks_strong_or_conclusive_evidence
+    result: fail
+    failure_code: CLAIM_EVIDENCE_STRENGTH_INSUFFICIENT
+  - id: CLAIM-STRENGTH-REF-RESOLUTION
+    condition: cited_evidence_missing_from_manifest_or_classification
+    result: fail
+    failure_code: CLAIM_EVIDENCE_CLASSIFICATION_MISSING
+  - id: CLAIM-STRENGTH-NOT-APPLICABLE
+    condition: claim_status_is_not_applicable_with_no_evidence_refs
+    result: not_applicable
+  rollout:
+    observe:
+      insufficient_strength: warning
+      blocking: false
+    warn:
+      insufficient_strength: warning
+      blocking: false
+    enforce:
+      insufficient_strength: error
+      blocking: true
+    certify:
+      insufficient_strength: critical
+      blocking: true

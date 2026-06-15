@@ -49,6 +49,8 @@ dependencies:
   - reports/conventions.report-lifecycle.yaml
   - reports/conventions.report-consumption-policy.yaml
   - reports/conventions.report-templates.yaml
+  - reports/conventions.evidence-strength.yaml
+  - reports/conventions.claim-evidence-strength.yaml
   - executors/conventions.executor-routes.yaml
   - reports/conventions.runtime-artifacts.yaml
   optional_files:
@@ -221,12 +223,15 @@ sections:
     steps:
     - load_evidence_manifest_v2
     - assert_evidence_manifest_v2_generated_by_collect_evidence
+    - load_evidence_strength_classification_when_present
+    - validate_evidence_strength_classification_when_present
     - load_report_outputs
     - extract_report_claims_and_evidence_refs
     - assert_claim_schema_version
     - assert_no_unsupported_claim_status
     - assert_supported_claims_reference_manifest_entries
     - assert_evidence_refs_resolve_to_script_produced_artifacts
+    - evaluate_claim_evidence_strength_in_observe_mode
     - write_report_evidence_validation_result
     - block_final_report_when_evidence_invalid
 validation:

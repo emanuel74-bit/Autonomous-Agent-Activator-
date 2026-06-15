@@ -1,0 +1,179 @@
+version: '1.0'
+file:
+  name: conventions.evidence-strength.yaml
+  path: reports/conventions.evidence-strength.yaml
+  role: evidence_strength_classification_contract
+  executability: contract
+purpose: Define deterministic weak, medium, strong, and conclusive evidence
+  classifications without changing the factual content of collected evidence.
+ownership:
+  owns:
+  - evidence_strength_vocabulary
+  - evidence_strength_classification_rules
+  - evidence_strength_classification_result
+  - evidence_strength_signal_precedence
+  does_not_own:
+  - evidence_manifest_entry_identity
+  - report_claim_semantics
+  - claim_minimum_strength_policy
+  - certification_scenario_execution
+activation:
+  mode: on_evidence_strength_classification
+  activates_when:
+  - evidence_manifest_v2_ready
+  - claim_evidence_strength_validation_requested
+  skips_when: []
+inputs:
+  required:
+  - evidence_manifest_v2
+  optional: []
+outputs:
+  produces:
+  - evidence_strength_classification
+  - evidence_strength_validation_result
+dependencies:
+  required_files:
+  - reports/conventions.evidence-manifest.yaml
+  - validation/conventions.validation-result-contract.yaml
+  - policy/conventions.enforcement-policy.yaml
+  optional_files:
+  - certification/conventions.dry-run-certification.yaml
+sections:
+  strength_vocabulary:
+    order:
+    - weak
+    - medium
+    - strong
+    - conclusive
+    weak:
+      meaning: Evidence exists but lacks verified route provenance, direct execution,
+        successful validation, or sufficient integrity signals.
+      allowed_uses:
+      - informational_context
+      - hypothesis_generation
+      - non_blocking_observation
+    medium:
+      meaning: Evidence is hash-backed and producer-verified, with route provenance
+        when the source type requires it, but is indirect or not execution-certified.
+      allowed_uses:
+      - operational_summary
+      - validated_manifest_claim
+      - non_production_workflow_decision
+    strong:
+      meaning: Evidence is hash-backed, route-produced, direct, successful, and
+        validated by a deterministic script result.
+      allowed_uses:
+      - architecture_claim
+      - contract_or_boundary_claim
+      - enforced_workflow_decision
+      - behavior_preservation_claim
+    conclusive:
+      meaning: Strong evidence additionally proves real executable certification or
+        replay-validated production behavior under certify-level enforcement.
+      allowed_uses:
+      - production_readiness_claim
+      - release_certification_claim
+      - deterministic_execution_certification
+  classification_signals:
+    integrity:
+      required_for_medium_or_higher:
+      - evidence_path_exists
+      - content_sha256_matches_artifact
+      - manifest_entry_schema_is_evidence_manifest_v2_entry
+      - producer_verified_true
+    route_provenance:
+      required_for_strong_or_higher:
+      - producer_route_id_resolves_in_central_route_map
+      - route_produced_true
+    successful_outcome:
+      required_for_strong_or_higher:
+      - blocking_is_false
+      - status_is_successful_for_source_type
+      - validation_result_is_non_blocking_when_present
+    directness:
+      derivative_source_types:
+      - report
+      - bundle
+      direct_source_types:
+      - validation
+      - gate
+      - handoff
+      - revision
+      - topology
+      - scoring
+      - policy
+      - source_artifact
+      - prompt_contract
+      - context
+      - telemetry
+      - certification
+      rule: Derivative evidence cannot exceed medium unless it embeds independently
+        validated direct evidence with preserved provenance and hashes.
+    conclusive_certification:
+      required_for_conclusive:
+      - strong_requirements_pass
+      - source_type_is_certification_or_validation
+      - execution_mode_is_real
+      - enforcement_level_is_certify
+      - replay_or_independent_validation_passed
+      - no_incomplete_or_failed_required_scenarios
+      rule: Artifact-presence dry runs and observe-only certification cannot be
+        classified as conclusive.
+  deterministic_classification:
+    precedence:
+    - classify_conclusive_when_all_conclusive_signals_pass
+    - classify_strong_when_all_strong_signals_pass
+    - classify_medium_when_all_medium_signals_pass
+    - otherwise_classify_weak
+    prohibitions:
+    - never_infer_strength_from_filename_alone
+    - never_upgrade_strength_from_claimed_status_without_provenance
+    - never_treat_report_narrative_as_direct_execution_evidence
+    - never_treat_artifact_presence_as_production_certification
+  classification_result_contract:
+    artifact: evidence_strength_classification
+    schema_version: '1.0'
+    canonical_path: .ai/evidence/evidence-strength-classification.yaml
+    required_fields:
+    - artifact
+    - schema_version
+    - generated_by
+    - evidence_manifest
+    - manifest_hash
+    - classification_count
+    - classifications
+    - strength_counts
+    - timestamp
+    - input_hash
+    - output_hash
+    classification_required_fields:
+    - evidence_id
+    - path
+    - source_type
+    - strength
+    - satisfied_signals
+    - missing_signals
+    - limiting_factors
+    - producer_route_id
+    - content_sha256
+    - classification_hash
+  validation_rules:
+  - id: EVIDENCE-STRENGTH-KNOWN
+    condition: classification_strength_not_in_vocabulary
+    result: invalid
+  - id: EVIDENCE-STRENGTH-NO-OVERCLAIM
+    condition: assigned_strength_exceeds_satisfied_signals
+    result: invalid
+  - id: EVIDENCE-STRENGTH-HASH-LINKED
+    condition: classification_not_hash_linked_to_manifest_entry
+    result: invalid
+  - id: EVIDENCE-STRENGTH-CONCLUSIVE-EXECUTION
+    condition: conclusive_without_real_certified_execution
+    result: invalid
+rollout:
+  order:
+  - observe
+  - warn
+  - enforce
+  - certify
+  initial_mode: observe

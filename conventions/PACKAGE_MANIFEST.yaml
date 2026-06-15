@@ -1,10 +1,10 @@
 package_manifest:
   generated_for: Autonomous Agent Activator conventions system
   milestone: phase_20_dry_run_certification_complete
-  yaml_file_count: 204
-  typescript_script_file_count: 66
+  yaml_file_count: 206
+  typescript_script_file_count: 70
   json_file_count: 3
-  total_file_count: 275
+  total_file_count: 281
   root_folder: conventions/
   latest_package: conventions_dry_run_completion_marker_generic_rename.zip
   dry_run_certification_completion:
@@ -171,6 +171,8 @@ package_manifest:
   - release/conventions.release-manifest-schema.yaml
   - release/conventions.release-validation-result-schema.yaml
   - reports/conventions.evidence-manifest.yaml
+  - reports/conventions.evidence-strength.yaml
+  - reports/conventions.claim-evidence-strength.yaml
   - reports/conventions.report-artifacts.yaml
   - reports/conventions.report-claim-schema.yaml
   - reports/conventions.report-consumption-policy.yaml
@@ -215,6 +217,7 @@ package_manifest:
   - scripts/analyze-typescript-source.ts
   - scripts/aggregate-validation-results.ts
   - scripts/bootstrap-runtime.ts
+  - scripts/classify-evidence-strength.ts
   - scripts/collect-evidence.ts
   - scripts/collect-phase-report.ts
   - scripts/collect-runtime-telemetry.ts
@@ -227,6 +230,7 @@ package_manifest:
   - scripts/conventions.scripts.yaml
   - scripts/create-revision-task.ts
   - scripts/evaluate-score-decision.ts
+  - scripts/evidence-strength-common.ts
   - scripts/generate-claude-execution-plan.ts
   - scripts/generate-final-mission-report.ts
   - scripts/generate-mission-bundle.ts
@@ -251,9 +255,11 @@ package_manifest:
   - scripts/tsconfig.json
   - scripts/validate-authority-topology.ts
   - scripts/validate-changed-files.ts
+  - scripts/validate-claim-evidence-strength.ts
   - scripts/validate-claude-execution-plan.ts
   - scripts/validate-claude-native-integration.ts
   - scripts/validate-enforcement-policy.ts
+  - scripts/validate-evidence-strength.ts
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts
@@ -308,6 +314,7 @@ package_manifest:
   - scripts/analyze-typescript-source.ts
   - scripts/aggregate-validation-results.ts
   - scripts/bootstrap-runtime.ts
+  - scripts/classify-evidence-strength.ts
   - scripts/collect-evidence.ts
   - scripts/collect-phase-report.ts
   - scripts/collect-runtime-telemetry.ts
@@ -319,6 +326,7 @@ package_manifest:
   - scripts/compare-release-manifest.ts
   - scripts/create-revision-task.ts
   - scripts/evaluate-score-decision.ts
+  - scripts/evidence-strength-common.ts
   - scripts/generate-claude-execution-plan.ts
   - scripts/generate-final-mission-report.ts
   - scripts/generate-mission-bundle.ts
@@ -339,9 +347,11 @@ package_manifest:
   - scripts/run-gate-check.ts
   - scripts/validate-authority-topology.ts
   - scripts/validate-changed-files.ts
+  - scripts/validate-claim-evidence-strength.ts
   - scripts/validate-claude-execution-plan.ts
   - scripts/validate-claude-native-integration.ts
   - scripts/validate-enforcement-policy.ts
+  - scripts/validate-evidence-strength.ts
   - scripts/validate-executor-routes.ts
   - scripts/validate-gate-result.ts
   - scripts/validate-handoff.ts

@@ -41,6 +41,8 @@ dependencies:
   - executors/conventions.executor-routes.yaml
   - executors/conventions.executor-contract.yaml
   - validation/conventions.validation-result-contract.yaml
+  - reports/conventions.evidence-strength.yaml
+  - reports/conventions.claim-evidence-strength.yaml
   optional_files: []
 sections:
   validation_status_enum:
@@ -229,8 +231,11 @@ sections:
   required_executor_routes:
     before_mission_complete:
     - collect_evidence
-    - validate_report_evidence
+    - classify_evidence_strength
+    - validate_evidence_strength
     - generate_final_mission_report
+    - validate_claim_evidence_strength
+    - validate_report_evidence
     before_mission_start:
     - generate_claude_execution_plan
     - validate_claude_execution_plan

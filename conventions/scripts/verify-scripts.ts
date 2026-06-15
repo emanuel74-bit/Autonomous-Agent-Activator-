@@ -1,4 +1,5 @@
 import childProcess from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -222,6 +223,126 @@ function validationResultV2Fixture(overrides: JsonMap = {}): JsonMap {
   };
 }
 
+function writeEvidenceStrengthFixture(fixtureRoot: string): void {
+  const fixtures: Array<{
+    evidence_id: string;
+    path: string;
+    source_type: string;
+    generated_by: string;
+    producer_route_id: string | null;
+    route_produced: boolean;
+    producer_verified: boolean;
+    document: JsonMap;
+  }> = [
+    {
+      evidence_id: "weak_report",
+      path: ".ai/reports/weak-report.yaml",
+      source_type: "report",
+      generated_by: "unknown",
+      producer_route_id: null,
+      route_produced: false,
+      producer_verified: false,
+      document: { artifact: "fixture_report", status: "passed" },
+    },
+    {
+      evidence_id: "medium_report",
+      path: ".ai/reports/medium-report.yaml",
+      source_type: "report",
+      generated_by: "generate-final-mission-report",
+      producer_route_id: "generate_final_mission_report",
+      route_produced: true,
+      producer_verified: true,
+      document: { artifact: "final_mission_report", generated_by: "generate-final-mission-report", status: "complete" },
+    },
+    {
+      evidence_id: "strong_validation",
+      path: ".ai/validation/strong-validation.yaml",
+      source_type: "validation",
+      generated_by: "validate-executor-routes",
+      producer_route_id: "validate_executor_routes",
+      route_produced: true,
+      producer_verified: true,
+      document: { script_id: "validate-executor-routes", status: "pass", blocking: false },
+    },
+    {
+      evidence_id: "observe_certification",
+      path: ".ai/certification/observe-certification.yaml",
+      source_type: "certification",
+      generated_by: "run-dry-run-certification",
+      producer_route_id: "run_dry_run_certification",
+      route_produced: true,
+      producer_verified: true,
+      document: {
+        artifact: "dry_run_certification_result",
+        status: "certified",
+        blocking: false,
+        execution_mode: "validation_only",
+        enforcement_level: "observe",
+        replay_validated: false,
+        incomplete_scenario_count: 0,
+        failed_scenario_count: 0,
+      },
+    },
+    {
+      evidence_id: "conclusive_certification",
+      path: ".ai/certification/conclusive-certification.yaml",
+      source_type: "certification",
+      generated_by: "run-dry-run-certification",
+      producer_route_id: "run_dry_run_certification",
+      route_produced: true,
+      producer_verified: true,
+      document: {
+        artifact: "certification_scenario_result",
+        status: "certified",
+        blocking: false,
+        execution_mode: "real",
+        enforcement_level: "certify",
+        replay_validated: true,
+        incomplete_scenario_count: 0,
+        failed_scenario_count: 0,
+      },
+    },
+  ];
+  const entries = fixtures.map(fixture => {
+    const absolutePath = path.join(fixtureRoot, fixture.path);
+    writeYamlFile(absolutePath, fixture.document);
+    return {
+      evidence_id: fixture.evidence_id,
+      path: fixture.path,
+      source_type: fixture.source_type,
+      generated_by: fixture.generated_by,
+      producer_route_id: fixture.producer_route_id,
+      route_produced: fixture.route_produced,
+      status: fixture.document.status,
+      blocking: fixture.document.blocking === true,
+      content_sha256: crypto.createHash("sha256").update(fs.readFileSync(absolutePath)).digest("hex"),
+      manifest_entry_schema: "evidence_manifest_v2_entry",
+      producer_verified: fixture.producer_verified,
+    };
+  });
+  writeYamlFile(path.join(fixtureRoot, ".ai", "reports", "evidence-manifest.yaml"), {
+    artifact: "evidence_manifest_v2",
+    schema_version: "2.0",
+    generated_by: "collect-evidence",
+    status: "validated",
+    manifest_validation: {
+      validation_id: "fixture_manifest",
+      status: "passed",
+      severity: "info",
+      blocking: false,
+      issues: [],
+      evidence: [],
+    },
+    evidence_count: entries.length,
+    evidence_counts_by_type: {
+      report: 2,
+      validation: 1,
+      certification: 2,
+    },
+    entries,
+  });
+}
+
 function addFixtureConvention(fixtureRoot: string, relPath: string, content: JsonMap): void {
   writeYamlFile(path.join(fixtureRoot, relPath), content);
 }
@@ -432,6 +553,12 @@ function testCases(): TestCase[] {
     { name: "validation result validation rejects machine decision mismatch", routeId: "validate_validation_result", script: "scripts/validate-validation-result.ts", category: "output_contract", args: ["--input-file", "validation-result-fixture.yaml"], setup: r => writeYamlFile(path.join(r, "validation-result-fixture.yaml"), validationResultV2Fixture({ status: "failed", severity: "error", blocking: true, issues: [{ severity: "error", code: "FIXTURE_FAILURE", message: "Fixture failure" }], failure_codes: ["FIXTURE_FAILURE"], remediation_hint: "Resolve fixture failure.", machine_decision: "revise" })), expectedExit: 1, expectedStatus: "fail", expectedErrorCodes: ["VALIDATION_RESULT_MACHINE_DECISION_MISMATCH"] },
     { name: "validation result aggregation strengthens enforcement decision", routeId: "aggregate_validation_results", script: "scripts/aggregate-validation-results.ts", category: "operation_correctness", args: ["--inputs", "passing-validation.yaml,failing-validation.yaml", "--aggregate-id", "fixture_aggregate", "--enforcement-level", "enforce", "--timestamp", "2026-06-12T00:00:02.000Z"], setup: r => { writeYamlFile(path.join(r, "passing-validation.yaml"), validationResultV2Fixture({ validation_id: "passing_validation" })); writeYamlFile(path.join(r, "failing-validation.yaml"), validationResultV2Fixture({ validation_id: "failing_validation", status: "failed", severity: "error", issues: [{ severity: "error", code: "FIXTURE_FAILURE", message: "Fixture failure" }], failure_codes: ["FIXTURE_FAILURE"], remediation_hint: "Resolve fixture failure.", machine_decision: "observe_failure" })); }, expectedExit: 0, expectedStatus: "pass", expectedOutputs: [".ai/validation/validation-result-aggregate.yaml", ".ai/validation/aggregate-validation-results.result.yaml"], assert: r => { const result = readYamlFile(path.join(r, ".ai", "validation", "validation-result-aggregate.yaml")); const { output_hash: suppliedHash, ...withoutHash } = result; if (result.status !== "failed" || result.severity !== "error" || result.blocking !== true || result.enforcement_level !== "enforce" || result.machine_decision !== "revise" || result.result_count !== 2 || suppliedHash !== canonicalHash(withoutHash)) issues.push(issue("error", "SCRIPT_ASSERTION_FAILED", "Validation result aggregate did not strengthen the failing observe result under enforce mode.")); } },
     { name: "validation result aggregation rejects legacy input", routeId: "aggregate_validation_results", script: "scripts/aggregate-validation-results.ts", category: "malformed_input", args: ["--inputs", "legacy-validation.yaml"], setup: r => writeYamlFile(path.join(r, "legacy-validation.yaml"), { script_id: "validate-executor-routes", status: "pass", errors: [], warnings: [], info: [] }), expectedExit: 1, expectedStatus: "fail", expectedErrorCodes: ["VALIDATION_RESULT_CONTRACT_VERSION_INVALID"] },
+    { name: "evidence strength classification assigns deterministic levels", routeId: "classify_evidence_strength", script: "scripts/classify-evidence-strength.ts", category: "operation_correctness", args: ["--timestamp", "2026-06-12T00:00:00.000Z"], setup: writeEvidenceStrengthFixture, expectedExit: 0, expectedStatus: "pass", expectedOutputs: [".ai/evidence/evidence-strength-classification.yaml", ".ai/validation/classify-evidence-strength.result.yaml"], assert: r => { const result = readYamlFile(path.join(r, ".ai", "evidence", "evidence-strength-classification.yaml")); const byId = new Map<string, JsonMap>((result.classifications ?? []).map((entry: JsonMap) => [String(entry.evidence_id), entry] as [string, JsonMap])); const { output_hash: suppliedHash, ...withoutHash } = result; if (result.strength_counts?.weak !== 1 || result.strength_counts?.medium !== 1 || result.strength_counts?.strong !== 2 || result.strength_counts?.conclusive !== 1 || byId.get("observe_certification")?.strength !== "strong" || !byId.get("observe_certification")?.limiting_factors?.includes("artifact_presence_or_observe_certification_not_conclusive") || suppliedHash !== canonicalHash(withoutHash)) issues.push(issue("error", "SCRIPT_ASSERTION_FAILED", "Evidence classifier did not assign deterministic weak, medium, strong, and conclusive levels.")); } },
+    { name: "evidence strength validation accepts classifier output", routeId: "validate_evidence_strength", script: "scripts/validate-evidence-strength.ts", category: "valid_input", setup: writeEvidenceStrengthFixture, preRun: r => { const classified = runScript(r, "scripts/classify-evidence-strength.ts", ["--timestamp", "2026-06-12T00:00:00.000Z"]); if (classified.exitCode !== 0) throw new Error(`Could not classify evidence fixture: ${classified.stderr}`); }, expectedExit: 0, expectedStatus: "pass", expectedOutputs: [".ai/evidence/evidence-strength-validation.yaml", ".ai/validation/validate-evidence-strength.result.yaml"], assert: r => { const result = readYamlFile(path.join(r, ".ai", "evidence", "evidence-strength-validation.yaml")); if (result.status !== "passed" || result.blocking !== false || result.classification_count !== 5) issues.push(issue("error", "SCRIPT_ASSERTION_FAILED", "Evidence strength validator did not accept the classifier output.")); } },
+    { name: "evidence strength validation rejects tampered classification", routeId: "validate_evidence_strength", script: "scripts/validate-evidence-strength.ts", category: "output_contract", setup: writeEvidenceStrengthFixture, preRun: r => { runScript(r, "scripts/classify-evidence-strength.ts", ["--timestamp", "2026-06-12T00:00:00.000Z"]); mutateYaml(path.join(r, ".ai", "evidence", "evidence-strength-classification.yaml"), doc => { const target = doc.classifications.find((entry: JsonMap) => entry.evidence_id === "weak_report"); target.strength = "conclusive"; }); }, expectedExit: 1, expectedStatus: "fail", expectedErrorCodes: ["EVIDENCE_STRENGTH_CLASSIFICATION_MISMATCH", "EVIDENCE_STRENGTH_OUTPUT_HASH_MISMATCH"], expectedOutputs: [".ai/evidence/evidence-strength-validation.yaml", ".ai/validation/validate-evidence-strength.result.yaml"] },
+    { name: "evidence strength validation rejects incomplete manifest coverage", routeId: "validate_evidence_strength", script: "scripts/validate-evidence-strength.ts", category: "output_contract", setup: writeEvidenceStrengthFixture, preRun: r => { runScript(r, "scripts/classify-evidence-strength.ts", ["--timestamp", "2026-06-12T00:00:00.000Z"]); mutateYaml(path.join(r, ".ai", "evidence", "evidence-strength-classification.yaml"), doc => { doc.classifications = doc.classifications.filter((entry: JsonMap) => entry.evidence_id !== "weak_report"); doc.classification_count = doc.classifications.length; delete doc.output_hash; doc.output_hash = canonicalHash(doc); }); }, expectedExit: 1, expectedStatus: "fail", expectedErrorCodes: ["EVIDENCE_STRENGTH_COVERAGE_MISMATCH"], expectedOutputs: [".ai/evidence/evidence-strength-validation.yaml", ".ai/validation/validate-evidence-strength.result.yaml"] },
+    { name: "claim evidence strength observes insufficient production proof", routeId: "validate_claim_evidence_strength", script: "scripts/validate-claim-evidence-strength.ts", category: "operation_correctness", args: ["--enforcement-level", "enforce"], setup: r => { writeEvidenceStrengthFixture(r); writeYamlFile(path.join(r, ".ai", "reports", "final-mission-report.yaml"), { artifact: "final_mission_report", generated_by: "generate-final-mission-report", report_claims: [{ claim_schema_version: "1.0", claim_id: "production_ready", claim_type: "production_readiness", claim_status: "supported", support_mode: "manifest_backed", evidence_refs: [".ai/validation/strong-validation.yaml"] }] }); }, preRun: r => { runScript(r, "scripts/classify-evidence-strength.ts", ["--timestamp", "2026-06-12T00:00:00.000Z"]); }, expectedExit: 0, expectedStatus: "pass", expectedWarningCodes: ["CLAIM_EVIDENCE_STRENGTH_INSUFFICIENT"], expectedOutputs: [".ai/reports/claim-evidence-strength-validation.yaml", ".ai/validation/validate-claim-evidence-strength.result.yaml"], assert: r => { const result = readYamlFile(path.join(r, ".ai", "reports", "claim-evidence-strength-validation.yaml")); if (result.rollout_mode !== "observe" || result.requested_enforcement_level !== "enforce" || result.effective_enforcement_level !== "observe" || result.blocking !== false || result.failed_claim_count !== 1 || result.claim_results?.[0]?.required_evidence_strength !== "conclusive" || result.claim_results?.[0]?.strongest_evidence_strength !== "strong") issues.push(issue("error", "SCRIPT_ASSERTION_FAILED", "Insufficient production evidence did not remain an observe-only warning.")); } },
+    { name: "claim evidence strength accepts strong architecture and conclusive production proof", routeId: "validate_claim_evidence_strength", script: "scripts/validate-claim-evidence-strength.ts", category: "valid_input", setup: r => { writeEvidenceStrengthFixture(r); writeYamlFile(path.join(r, ".ai", "reports", "final-mission-report.yaml"), { artifact: "final_mission_report", generated_by: "generate-final-mission-report", report_claims: [{ claim_schema_version: "1.0", claim_id: "architecture_supported", claim_type: "architecture_quality", claim_status: "supported", support_mode: "manifest_backed", evidence_refs: [".ai/validation/strong-validation.yaml"] }, { claim_schema_version: "1.0", claim_id: "production_ready", claim_type: "production_readiness", claim_status: "supported", support_mode: "manifest_backed", evidence_refs: [".ai/certification/conclusive-certification.yaml"] }] }); }, preRun: r => { runScript(r, "scripts/classify-evidence-strength.ts", ["--timestamp", "2026-06-12T00:00:00.000Z"]); }, expectedExit: 0, expectedStatus: "pass", expectedOutputs: [".ai/reports/claim-evidence-strength-validation.yaml", ".ai/validation/validate-claim-evidence-strength.result.yaml"], assert: r => { const result = readYamlFile(path.join(r, ".ai", "reports", "claim-evidence-strength-validation.yaml")); if (result.status !== "passed" || result.blocking !== false || result.passed_claim_count !== 2 || result.failed_claim_count !== 0 || result.claim_results?.[0]?.required_evidence_strength !== "strong" || result.claim_results?.[1]?.required_evidence_strength !== "conclusive") issues.push(issue("error", "SCRIPT_ASSERTION_FAILED", "Strong architecture or conclusive production evidence was not accepted.")); } },
     { name: "route invocation wrapper invokes known route", routeId: "invoke_route", script: "scripts/invoke-route.ts", category: "valid_input", args: ["--route", "initialize_mission", "--mission-id", "invoke_verify"], expectedExit: 0, expectedStatus: "pass", expectedOutputs: [".ai/missions/invoke_verify/mission-state.yaml", ".ai/missions/invoke_verify/mission-journal.ndjson", ".ai/missions/invoke_verify/mission-checkpoint.yaml"], assert: (r, run) => { const output = run.result ?? {}; const invocationId = String(output.invocation_id ?? ""); const invocationPath = path.join(r, ".ai", "invocations", invocationId, "route-invocation.yaml"); const outputPath = path.join(r, ".ai", "invocations", invocationId, "route-output.yaml"); const invocation = fs.existsSync(invocationPath) ? readYamlFile(invocationPath) : {}; const persistedOutput = fs.existsSync(outputPath) ? readYamlFile(outputPath) : {}; const { input_hash: inputHash, ...invocationWithoutHash } = invocation; const { output_hash: outputHash, ...outputWithoutHash } = persistedOutput; if (output.contract_version !== "2.0" || output.route_id !== "initialize_mission" || inputHash !== canonicalHash(invocationWithoutHash) || outputHash !== canonicalHash(outputWithoutHash)) issues.push(issue("error", "SCRIPT_ASSERTION_FAILED", "Route wrapper did not persist valid hash-linked v2 invocation and output artifacts.")); } },
     { name: "route invocation wrapper rejects unknown route", routeId: "invoke_route", script: "scripts/invoke-route.ts", category: "invalid_state", args: ["--route", "missing_route_for_test"], expectedExit: 1, expectedStatus: "fail", expectedErrorCodes: ["UNKNOWN_EXECUTOR_ROUTE"] },
 
@@ -716,6 +843,12 @@ const liveTestNames = new Set([
   "validation result validation rejects machine decision mismatch",
   "validation result aggregation strengthens enforcement decision",
   "validation result aggregation rejects legacy input",
+  "evidence strength classification assigns deterministic levels",
+  "evidence strength validation accepts classifier output",
+  "evidence strength validation rejects tampered classification",
+  "evidence strength validation rejects incomplete manifest coverage",
+  "claim evidence strength observes insufficient production proof",
+  "claim evidence strength accepts strong architecture and conclusive production proof",
   "reference validation valid input passes",
   "changed files validation passes valid file",
   "runtime artifact topology compile valid input passes",
